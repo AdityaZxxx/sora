@@ -11,8 +11,10 @@ import {
 } from "@/lib/constants";
 import { getTransactionsHistory } from "@/lib/transactions";
 
+export const maxDuration = 10;
+
 export async function GET(request: NextRequest) {
-  return withWalletRoute(async (result) => {
+  return withWalletRoute("/api/transaction-history", async (result) => {
     const { searchParams } = new URL(request.url);
     const range = dateRangeFromParams(searchParams);
 

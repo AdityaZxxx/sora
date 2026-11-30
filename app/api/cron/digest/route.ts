@@ -3,8 +3,11 @@ import { type NextRequest, NextResponse } from "next/server";
 import { rejection } from "@/lib/api-route";
 import { sendEmail } from "@/lib/email";
 import prisma from "@/lib/prisma";
+import { withRouteTiming } from "@/lib/route-timing";
 
-export async function GET(request: NextRequest) {
+export const maxDuration = 10;
+
+async function handleGET(request: NextRequest) {
   const cronSecret = process.env.CRON_SECRET;
   const authorization = request.headers.get("authorization");
 
@@ -96,3 +99,5 @@ function escapeHtml(value: string) {
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;");
 }
+
+export const GET = withRouteTiming("/api/cron/digest", handleGET);

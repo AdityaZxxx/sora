@@ -4,6 +4,9 @@ import { rejection } from "@/lib/api-route";
 import { requireToken, TOKEN_WALLET_HEADER } from "@/lib/api-token";
 import { contextFromToken } from "@/lib/mcp/context";
 import { createMcpServer } from "@/lib/mcp/server";
+import { withRouteTiming } from "@/lib/route-timing";
+
+export const maxDuration = 10;
 
 // Wildcard CORS is safe here: header auth, no cookies, so no ambient session.
 const CORS_HEADERS: Record<string, string> = {
@@ -14,11 +17,11 @@ const CORS_HEADERS: Record<string, string> = {
   "Access-Control-Expose-Headers": "mcp-session-id, mcp-protocol-version",
 };
 
-export function OPTIONS() {
+function handleOPTIONS() {
   return new Response(null, { status: 204, headers: CORS_HEADERS });
 }
 
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   const walletId = request.headers.get(TOKEN_WALLET_HEADER);
   const auth = await requireToken(walletId);
 
@@ -53,3 +56,6 @@ export async function POST(request: Request) {
     await server.close();
   }
 }
+
+export const POST = withRouteTiming("/api/mcp", handlePOST);
+export const OPTIONS = withRouteTiming("/api/mcp", handleOPTIONS);

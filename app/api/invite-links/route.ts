@@ -3,8 +3,10 @@ import { assertCallerCanManage } from "@/lib/caller";
 import { DomainError } from "@/lib/errors";
 import { listInviteLinks } from "@/lib/invites";
 
+export const maxDuration = 10;
+
 export async function GET(request: Request) {
-  return withWalletRoute(async (result) => {
+  return withWalletRoute("/api/invite-links", async (result) => {
     try {
       assertCallerCanManage(result.caller);
     } catch (cause) {

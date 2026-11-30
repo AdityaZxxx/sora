@@ -1,8 +1,11 @@
 import { jsonReadResponse, unauthorized } from "@/lib/api-route";
 import { getSession } from "@/lib/auth";
 import prisma from "@/lib/prisma";
+import { withRouteTiming } from "@/lib/route-timing";
 
-export async function GET(request: Request) {
+export const maxDuration = 10;
+
+async function handleGET(request: Request) {
   const session = await getSession();
   if (!session) return unauthorized();
 
@@ -17,3 +20,5 @@ export async function GET(request: Request) {
     ),
   );
 }
+
+export const GET = withRouteTiming("/api/account/wallet-roles", handleGET);
