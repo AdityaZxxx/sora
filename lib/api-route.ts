@@ -4,6 +4,7 @@ import type { z } from "zod";
 import { resolveDateRange } from "@/lib/dates";
 import { DomainError } from "@/lib/errors";
 import { rejection, unauthorized } from "@/lib/http-error";
+import { timeRoute } from "@/lib/route-timing";
 import { withWalletTransport } from "@/lib/wallet-transport";
 
 export { rejection, unauthorized } from "@/lib/http-error";
@@ -21,26 +22,29 @@ export function parseQueryParams<TSchema extends z.ZodType>(
   return parsed.data;
 }
 
-export async function withWalletRoute(
+export function withWalletRoute(
+  route: string,
   handler: (context: WalletActionContext) => Promise<Response> | Response,
 ): Promise<Response> {
-  return withWalletTransport<Response, Response>(
-    {
-      events: {
-        unauthorized: "route.unauthorized",
-        completed: "route.completed",
-        rejected: "route.rejected",
-        failed: "route.failed",
+  return timeRoute(route, () =>
+    withWalletTransport<Response, Response>(
+      {
+        events: {
+          unauthorized: "route.unauthorized",
+          completed: "route.completed",
+          rejected: "route.rejected",
+          failed: "route.failed",
+        },
+        unauthorized: () => unauthorized(),
+        success: (response) => response,
+        successLogFields: (response) => ({ status: response.status }),
+        domainError: (cause) => ({
+          message: cause.message,
+          result: rejection(cause.message, 400),
+        }),
       },
-      unauthorized: () => unauthorized(),
-      success: (response) => response,
-      successLogFields: (response) => ({ status: response.status }),
-      domainError: (cause) => ({
-        message: cause.message,
-        result: rejection(cause.message, 400),
-      }),
-    },
-    handler,
+      handler,
+    ),
   );
 }
 

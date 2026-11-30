@@ -3,6 +3,8 @@ import { assertCallerCanWrite } from "@/lib/caller";
 import { moneyText } from "@/lib/money";
 import prisma from "@/lib/prisma";
 
+export const maxDuration = 10;
+
 const EXPORT_PAGE_SIZE = 500;
 
 type MembershipCursor = { walletId: string; userId: string };
@@ -78,7 +80,7 @@ async function writeArrayProperty(
 }
 
 export async function GET() {
-  return withWalletRoute(async (result) => {
+  return withWalletRoute("/api/export", async (result) => {
     try {
       assertCallerCanWrite(
         result.caller,

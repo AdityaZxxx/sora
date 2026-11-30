@@ -5,8 +5,10 @@ import { z } from "zod";
 import { jsonReadResponse, withWalletRoute } from "@/lib/api-route";
 import { getCategories } from "@/lib/categories";
 
+export const maxDuration = 10;
+
 export async function GET(request: NextRequest) {
-  return withWalletRoute(async (result) => {
+  return withWalletRoute("/api/categories", async (result) => {
     const { searchParams } = new URL(request.url);
     const paramType = searchParams.get("type");
 

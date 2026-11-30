@@ -2,8 +2,10 @@ import { withWalletRoute } from "@/lib/api-route";
 import { SSE_HEARTBEAT_INTERVAL } from "@/lib/constants";
 import { subscribeToWalletChanges } from "@/lib/realtime";
 
+export const maxDuration = 10;
+
 export function GET(request: Request) {
-  return withWalletRoute((context) => {
+  return withWalletRoute("/api/events", (context) => {
     const walletId = context.caller.walletId;
     const userId = context.caller.userId;
     const encoder = new TextEncoder();

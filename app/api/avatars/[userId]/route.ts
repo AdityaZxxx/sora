@@ -1,7 +1,10 @@
 import { getSession } from "@/lib/auth";
 import prisma from "@/lib/prisma";
+import { withRouteTiming } from "@/lib/route-timing";
 
-export async function GET(
+export const maxDuration = 10;
+
+async function handleGET(
   _request: Request,
   context: { params: Promise<{ userId: string }> },
 ) {
@@ -36,3 +39,5 @@ export async function GET(
     },
   });
 }
+
+export const GET = withRouteTiming("/api/avatars/[userId]", handleGET);

@@ -7,6 +7,8 @@ import {
 } from "@/lib/api-route";
 import { getHistoryData } from "@/lib/history";
 
+export const maxDuration = 10;
+
 const getHistoryDataSchema = z.object({
   timeframe: z.enum(["month", "year"]),
   month: z.coerce.number().min(0).max(11).default(0),
@@ -14,7 +16,7 @@ const getHistoryDataSchema = z.object({
 });
 
 export async function GET(request: Request) {
-  return withWalletRoute(async (result) => {
+  return withWalletRoute("/api/history-data", async (result) => {
     const { searchParams } = new URL(request.url);
     const timeframe = searchParams.get("timeframe");
     const year = searchParams.get("year");
