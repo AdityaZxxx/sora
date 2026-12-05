@@ -4,7 +4,7 @@ Sora is a free finance app for individuals, couples, and households. Each wallet
 
 ## How it works
 
-A **wallet** is the space where money records live. It has one member, in which case the app calls it a personal wallet, or several, in which case it is a shared household. Every money record belongs to exactly one wallet. Solo use is a first-class case, so the app addresses a solo user as a person rather than as a group.
+A **wallet** is the space where money records live. It has one member, in which case the app classifies it as a personal wallet, or several, in which case it is a shared household. Every money record belongs to exactly one wallet. Solo use is a first-class case, so the app addresses a solo user as a person rather than as a group.
 
 A wallet has four roles: owner, co-owner, member and viewer. Members add transactions and edit their own entries; owners and co-owners also manage budgets, goals, settings, invites and removals; only the owner changes roles and transfers ownership. Viewers read the ledger without writing. People join through a revocable invite link or QR code, and transactions a departing member added stay in the ledger with their name attached. Amounts are stored as fixed-point decimals and shown in the wallet's own currency, chosen at onboarding.
 

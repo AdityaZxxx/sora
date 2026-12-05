@@ -162,7 +162,7 @@ Run `stop` after every failed attempt too, so a broken iteration does not strand
 
 | File                               | Covers                                                                     |
 | ---------------------------------- | -------------------------------------------------------------------------- |
-| `features/wallets.md`              | Personal wallet, creating and switching wallets, invite joins and rotation |
+| `features/wallets.md`              | Wallet naming, creating and switching wallets, invite joins and rotation   |
 | `features/onboarding.md`           | Sign up, the currency wizard, the first dashboard                          |
 | `features/overview.md`             | The dashboard's totals, category stats, and history chart                  |
 | `features/transactions.md`         | The transaction table, filters, CSV export, adding and deleting            |
