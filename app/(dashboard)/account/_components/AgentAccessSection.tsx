@@ -36,6 +36,7 @@ import {
   parseMemberRole,
   parseTokenScope,
 } from "@/lib/roles";
+import { walletLabel } from "@/lib/wallet-label";
 
 import {
   createApiTokenForm,
@@ -137,16 +138,14 @@ export default function AgentAccessSection() {
               key={wallet.id}
               className="flex items-center justify-between gap-3 rounded-lg border p-3"
             >
-              <span className="text-sm font-medium">
-                {wallet.name ?? "Personal wallet"}
-              </span>
+              <span className="text-sm font-medium">{walletLabel(wallet)}</span>
               <Switch
                 checked={wallet.agentAccessEnabled ?? false}
                 disabled={!canManage(roleByWallet.get(wallet.id) ?? "viewer")}
                 onCheckedChange={(enabled) =>
                   toggleMutation.mutate({ walletId: wallet.id, enabled })
                 }
-                aria-label={`Agent access for ${wallet.name ?? "personal wallet"}`}
+                aria-label={`Agent access for ${walletLabel(wallet)}`}
               />
             </div>
           ))}
@@ -200,9 +199,9 @@ export default function AgentAccessSection() {
                         : current.filter((id) => id !== wallet.id),
                     )
                   }
-                  aria-label={wallet.name ?? "Personal wallet"}
+                  aria-label={walletLabel(wallet)}
                 />
-                {wallet.name ?? "Personal wallet"}
+                {walletLabel(wallet)}
               </label>
             ))}
           </div>
@@ -262,7 +261,7 @@ export default function AgentAccessSection() {
                             role ? parseMemberRole(role) : "viewer",
                             entry.wallet.agentAccessEnabled ?? false,
                           );
-                          return `${entry.wallet.name ?? "Personal wallet"}: ${effective}`;
+                          return `${walletLabel(entry.wallet)}: ${effective}`;
                         })
                         .join(", ")}
                 </p>

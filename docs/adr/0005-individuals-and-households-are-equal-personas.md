@@ -6,7 +6,7 @@ Equal personas means the same model shape, not one household per user. Every use
 
 ## Rules this creates
 
-- The Wallet switcher is always visible. A one-member personal wallet is labelled Personal wallet, and New wallet is reachable from the switcher so a user can create a shared household.
+- The Wallet switcher is always visible. Each wallet appears under its saved name, defaulting to My wallet until it is renamed, and the UI never substitutes Personal wallet for that name. New wallet is reachable from the switcher so a user can create a shared household.
 - There is no Shared or Personal choice in the transaction dialog. Every transaction belongs to exactly one wallet and counts toward that wallet's rollups, budgets, goals and charts.
 - Balances, SharedSpendingCard and SimplifyDebts hide below their member-count threshold. Settlement history is the exception: it appears whenever settlements exist, even at one member, so history stays readable after a departure.
 - New shared infrastructure, such as recurring bill definitions, is wallet scoped by default and stays correct for a one-member personal wallet.
@@ -23,6 +23,6 @@ Equal personas means the same model shape, not one household per user. Every use
 ## Consequences
 
 - Every new feature ticket must state its solo behaviour before its shared behaviour, or both at once; a feature that only makes sense for two or more members must say so in the ticket.
-- Wallet is the technical term. The glossary uses Shared household for a wallet with more than one member and Personal wallet for a one-member wallet.
+- Wallet is the technical term. The glossary uses Shared household and Personal wallet as model classifications, not display labels: the model groups a wallet by member count, while the UI shows each wallet's saved name.
 - The landing page and onboarding, when built, address both personas from the first line.
 - Feature parity is verified in review, not by a test suite: the running app is the check.

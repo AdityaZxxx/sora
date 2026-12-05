@@ -17,11 +17,11 @@ The single profile image shown for a user. A user has at most one avatar, chosen
 _Avoid_: profile picture, photo, user image
 
 **Wallet**:
-The unit of ownership for every money record. A wallet has either one member, in which case the product calls it a personal wallet, or several members, in which case it is a shared household. Every transaction, category, budget, goal, currency setting, recurring item and settlement belongs to exactly one wallet. There is no cross-wallet aggregation.
+The unit of ownership for every money record. A wallet has either one member, in which case the product classifies it as a personal wallet, or several members, in which case it is a shared household. Every transaction, category, budget, goal, currency setting, recurring item and settlement belongs to exactly one wallet. There is no cross-wallet aggregation.
 _Avoid_: account, budget space
 
 **Personal wallet**:
-The wallet created at first run and marked as the user's personal wallet. It holds private money while it has one member. Additional shared households are separate wallets and never replace it.
+The wallet created at first run and marked as the user's personal wallet. It holds private money while it has one member. Personal wallet is a model classification, not a display label: the UI shows the wallet's saved name, or My wallet until it is renamed. Additional shared households are separate wallets and never replace it.
 _Avoid_: personal household
 
 **Shared household**:
