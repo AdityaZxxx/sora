@@ -72,10 +72,10 @@ export default function PendingSyncIndicator() {
             type="button"
             onClick={() => void handleRetry()}
             disabled={syncing}
-            className="inline-flex items-center gap-1 rounded-md bg-rose-950 px-2 py-1 text-xs font-semibold text-rose-50 disabled:opacity-60"
+            className="inline-flex items-center gap-1 rounded-md bg-rose-950 px-2 py-1 text-xs font-semibold text-rose-50 transition-[background-color,transform] duration-150 ease-out active:scale-[0.97] disabled:opacity-60 hover-capable:hover:bg-rose-900"
           >
             <RefreshCw
-              className={`h-3 w-3 ${syncing ? "animate-spin" : ""}`}
+              className={`h-3 w-3 ${syncing ? "animate-spin motion-reduce:animate-none" : ""}`}
               aria-hidden="true"
             />
             Retry

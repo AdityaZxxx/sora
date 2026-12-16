@@ -213,7 +213,7 @@ export default function AgentAccessSection() {
             className="gap-2"
           >
             {createMutation.isPending ? (
-              <Loader2 className="animate-spin" />
+              <Loader2 className="animate-spin motion-reduce:animate-none" />
             ) : null}
             Create token
           </Button>

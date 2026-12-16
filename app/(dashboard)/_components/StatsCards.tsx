@@ -89,7 +89,7 @@ function StatCard({ currencyFlow, value, title, icon, trend }: StatCardProps) {
   const [today] = useState(() => new Date());
 
   return (
-    <Card className="flex h-full flex-col p-6 transition-all hover:shadow-md">
+    <Card className="flex h-full flex-col p-6">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
           {icon}
@@ -110,7 +110,7 @@ function StatCard({ currencyFlow, value, title, icon, trend }: StatCardProps) {
         <AnimatedNumber
           value={value}
           {...currencyFlow}
-          className="text-xl font-bold text-foreground tabular-nums"
+          className="text-xl font-semibold text-foreground tabular-nums"
         />
       </div>
 

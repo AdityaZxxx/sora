@@ -82,8 +82,8 @@ export default function InstallPrompt() {
           <Button
             type="button"
             variant="ghost"
-            size="icon"
-            className="h-7 w-7 shrink-0"
+            size="icon-sm"
+            className="shrink-0"
             aria-label="Dismiss install prompt"
             onClick={dismiss}
           >
@@ -115,8 +115,8 @@ export default function InstallPrompt() {
           <Button
             type="button"
             variant="ghost"
-            size="icon"
-            className="h-7 w-7 shrink-0"
+            size="icon-sm"
+            className="shrink-0"
             aria-label="Dismiss install prompt"
             onClick={dismiss}
           >

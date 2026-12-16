@@ -98,7 +98,7 @@ const ManagePageClient = ({ wallet }: { wallet: Wallet }) => {
           <div className={cn("grid gap-6", canEdit && "md:grid-cols-2")}>
             {canManage ? (
               <section className="h-full">
-                <Card className="h-full transition-all hover:shadow-md">
+                <Card className="h-full">
                   <CardHeader>
                     <CardTitle className="text-lg">Invite link</CardTitle>
                     <CardDescription>
@@ -129,7 +129,7 @@ const ManagePageClient = ({ wallet }: { wallet: Wallet }) => {
           <MembersSection />
 
           <section>
-            <Card className="transition-all hover:shadow-md">
+            <Card>
               <CardHeader>
                 <CardTitle className="text-lg">Currency settings</CardTitle>
                 <CardDescription>
@@ -253,7 +253,7 @@ function CategoryList({
 
   return (
     <SkeletonWrapper isLoading={isLoading}>
-      <Card className="h-full transition-all hover:shadow-md">
+      <Card className="h-full">
         <CardHeader>
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-4">
@@ -319,7 +319,7 @@ function CategoryList({
                   </span>
                   <ChevronDown
                     className={cn(
-                      "h-4 w-4 transition-transform",
+                      "h-4 w-4 transition-transform duration-150 ease-out",
                       expanded && "rotate-180",
                     )}
                     aria-hidden="true"

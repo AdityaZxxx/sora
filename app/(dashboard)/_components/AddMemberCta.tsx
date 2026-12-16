@@ -48,12 +48,12 @@ const AddMemberCta = ({ memberCount }: Props) => {
 
   return (
     <div className="section">
-      <Card className="relative transition-all hover:shadow-md">
+      <Card className="relative">
         <button
           type="button"
           onClick={dismiss}
           aria-label="Hide this suggestion"
-          className="absolute top-3 right-3 flex h-9 w-9 items-center justify-center rounded-md text-muted-foreground transition-colors outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+          className="absolute top-3 right-3 flex h-9 w-9 items-center justify-center rounded-md text-muted-foreground transition-[color,background-color,transform] duration-150 ease-out outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset active:scale-95 hover-capable:hover:bg-accent hover-capable:hover:text-foreground"
         >
           <X className="h-4 w-4" aria-hidden="true" />
         </button>

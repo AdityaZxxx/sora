@@ -38,7 +38,7 @@ const AppearanceSection = () => {
 
   return (
     <section className="h-full">
-      <Card className="h-full transition-all hover:shadow-md">
+      <Card className="h-full">
         <CardHeader>
           <CardTitle className="text-lg">Appearance</CardTitle>
           <CardDescription>

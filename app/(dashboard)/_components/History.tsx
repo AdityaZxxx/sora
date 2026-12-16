@@ -55,7 +55,7 @@ function HistoryLegend({
             aria-pressed={!isHidden}
             aria-label={isHidden ? `Show ${label}` : `Hide ${label}`}
             className={cn(
-              "flex h-9 items-center gap-2 rounded-md px-2 text-sm text-muted-foreground transition-all duration-150 ease-out hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset",
+              "flex h-9 items-center gap-2 rounded-md px-2 text-sm text-muted-foreground transition-[color,background-color,opacity] duration-150 ease-out focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset hover-capable:hover:bg-accent hover-capable:hover:text-foreground",
               isHidden && "opacity-40",
             )}
           >
@@ -94,7 +94,7 @@ const History = ({
 
   return (
     <div className="section">
-      <Card className="col-span-12 transition-all hover:shadow-md">
+      <Card className="col-span-12">
         <CardHeader>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <CardTitle className="text-lg">History</CardTitle>

@@ -209,7 +209,7 @@ const MembersSection = () => {
 
   return (
     <section>
-      <Card className="transition-all hover:shadow-md">
+      <Card>
         <CardHeader>
           <CardTitle className="text-lg">Members</CardTitle>
           <CardDescription>
