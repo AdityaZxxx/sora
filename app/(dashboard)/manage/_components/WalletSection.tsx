@@ -76,7 +76,7 @@ const WalletSection = ({ canEdit }: { canEdit: boolean }) => {
 
   return (
     <section>
-      <Card className="h-full transition-all hover:shadow-md">
+      <Card className="h-full">
         <CardHeader>
           <CardTitle className="text-lg">Your space</CardTitle>
           <CardDescription>
@@ -154,7 +154,9 @@ const WalletSection = ({ canEdit }: { canEdit: boolean }) => {
                       className="gap-2"
                     >
                       {!isPending && "Save"}
-                      {isPending && <Loader2 className="animate-spin" />}
+                      {isPending && (
+                        <Loader2 className="animate-spin motion-reduce:animate-none" />
+                      )}
                     </Button>
                   </DialogFooter>
                 </DialogContent>

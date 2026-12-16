@@ -173,7 +173,7 @@ const UpcomingBills = ({ currency, canEdit, memberCount }: Props) => {
 
   return (
     <>
-      <Card className="h-full transition-all hover:shadow-md">
+      <Card className="h-full">
         <CardHeader>
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
@@ -352,7 +352,7 @@ const UpcomingBills = ({ currency, canEdit, memberCount }: Props) => {
               }}
             >
               {deleteMutation.isPending ? (
-                <Loader2 className="animate-spin" />
+                <Loader2 className="animate-spin motion-reduce:animate-none" />
               ) : (
                 "Delete bill"
               )}

@@ -209,7 +209,11 @@ export default function WalletSwitcher({
               onClick={() => create()}
               className="w-auto"
             >
-              {isCreating ? <Loader2 className="animate-spin" /> : "Add"}
+              {isCreating ? (
+                <Loader2 className="animate-spin motion-reduce:animate-none" />
+              ) : (
+                "Add"
+              )}
             </Button>
           </DialogFooter>
         </DialogContent>

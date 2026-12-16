@@ -15,7 +15,7 @@ import DeleteAccountDialog from "../../manage/_components/DeleteAccountDialog";
 
 export default function DeleteAccountSection() {
   return (
-    <Card className="border-destructive/20 transition-all hover:shadow-md">
+    <Card className="border-destructive/20">
       <CardHeader>
         <CardTitle className="text-lg text-destructive">
           Delete account

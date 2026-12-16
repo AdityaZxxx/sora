@@ -16,7 +16,7 @@ const AccountSection = () => {
   return (
     <>
       <section>
-        <Card className="transition-all hover:shadow-md">
+        <Card>
           <CardHeader>
             <CardTitle className="text-lg">Your data</CardTitle>
             <CardDescription>

@@ -81,7 +81,7 @@ const Insights = ({ currency, memberCount }: Props) => {
   if (!hasAnyData) {
     return (
       <div className="section">
-        <Card className="transition-all hover:shadow-md">
+        <Card>
           <CardHeader>
             <div className="flex items-center justify-between gap-3">
               <CardTitle className="text-lg">Savings rate</CardTitle>
@@ -122,7 +122,7 @@ const Insights = ({ currency, memberCount }: Props) => {
 
   return (
     <div className="section grid gap-6 lg:grid-cols-3">
-      <Card className="flex flex-col justify-center transition-all hover:shadow-md">
+      <Card className="flex flex-col justify-center">
         <CardHeader>
           <CardTitle className="text-lg">Savings rate</CardTitle>
           <CardDescription>
@@ -140,7 +140,7 @@ const Insights = ({ currency, memberCount }: Props) => {
             {currentRate === undefined ? (
               <span
                 aria-hidden="true"
-                className="text-3xl font-bold text-muted-foreground"
+                className="text-3xl font-semibold tracking-tight text-muted-foreground tabular-nums"
               >
                 –
               </span>
@@ -148,7 +148,10 @@ const Insights = ({ currency, memberCount }: Props) => {
               <AnimatedNumber
                 value={currentRate}
                 format={{ style: "percent", maximumFractionDigits: 0 }}
-                className={cn("text-3xl font-bold tabular-nums", rateColor)}
+                className={cn(
+                  "text-3xl font-semibold tracking-tight tabular-nums",
+                  rateColor,
+                )}
               />
             )}
           </div>
@@ -173,7 +176,7 @@ const Insights = ({ currency, memberCount }: Props) => {
         </CardContent>
       </Card>
 
-      <Card className="transition-all hover:shadow-md lg:col-span-2">
+      <Card className="lg:col-span-2">
         <CardHeader>
           <CardTitle className="text-lg">Income vs expense</CardTitle>
           <CardDescription>Last six months</CardDescription>

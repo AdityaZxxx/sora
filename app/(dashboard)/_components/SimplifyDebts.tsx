@@ -46,7 +46,7 @@ const SimplifyDebts = ({ currency }: Props) => {
 
   return (
     <div className="section">
-      <Card className="transition-all hover:shadow-md">
+      <Card>
         <CardHeader>
           <CardTitle className="text-lg">Simplify debts</CardTitle>
           <CardDescription>

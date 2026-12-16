@@ -24,7 +24,7 @@ export function FormSubmitButton({
     <Button type="submit" disabled={pending || disabled} {...props}>
       {pending ? (
         <>
-          <Loader2 className="animate-spin" />
+          <Loader2 className="animate-spin motion-reduce:animate-none" />
           {pendingLabel ?? children}
         </>
       ) : (

@@ -42,7 +42,7 @@ export default function UserMenu() {
                 <button
                   type="button"
                   aria-label="Open user menu"
-                  className="rounded-full ring-offset-background outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+                  className="rounded-full ring-offset-background transition-transform duration-150 ease-out outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset active:scale-95"
                 />
               }
             />

@@ -265,7 +265,7 @@ const InviteLinkDialog = ({ trigger }: Props) => {
             className="gap-2"
           >
             {rotateMutation.isPending ? (
-              <Loader2 className="animate-spin" />
+              <Loader2 className="animate-spin motion-reduce:animate-none" />
             ) : null}
             Rotate link
           </Button>
@@ -275,7 +275,7 @@ const InviteLinkDialog = ({ trigger }: Props) => {
             className="gap-2"
           >
             {createMutation.isPending ? (
-              <Loader2 className="animate-spin" />
+              <Loader2 className="animate-spin motion-reduce:animate-none" />
             ) : (
               <PlusSquare />
             )}

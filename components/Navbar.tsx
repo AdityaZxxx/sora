@@ -37,7 +37,7 @@ export default function Navbar() {
   return (
     <div className="border-b bg-background">
       <nav className="container flex items-center justify-between">
-        <div className="flex h-8 min-h-15 items-center gap-x-4">
+        <div className="flex min-h-15 items-center gap-x-4">
           <Logo className="size-8" />
 
           <div className="hidden h-full md:flex">
@@ -141,7 +141,7 @@ function MobileMenu() {
                     onClick={() => setIsOpen(false)}
                     aria-current={isActive ? "page" : undefined}
                     className={cn(
-                      "flex h-11 items-center gap-3 rounded-lg px-3 text-[15px] font-medium text-muted-foreground transition-colors outline-none hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
+                      "flex h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium text-muted-foreground transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset hover-capable:hover:bg-accent hover-capable:hover:text-accent-foreground",
                       isActive && "bg-accent text-accent-foreground",
                     )}
                   >
@@ -177,7 +177,7 @@ function MobileMenu() {
                     setIsOpen(false);
                     void signOut();
                   }}
-                  className="flex h-11 items-center gap-3 rounded-lg px-3 text-[15px] font-medium text-destructive transition-colors outline-none hover:bg-destructive/10 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+                  className="flex h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium text-destructive transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset hover-capable:hover:bg-destructive/10"
                 >
                   <LogOut className="h-4 w-4 shrink-0" aria-hidden="true" />
                   Sign out
@@ -219,7 +219,7 @@ function NavbarItem({
         href={link}
         className={cn(
           buttonVariants({ variant: "ghost" }),
-          "w-full justify-start text-lg text-muted-foreground hover:text-foreground md:text-sm",
+          "w-full justify-start text-lg text-muted-foreground md:text-sm hover-capable:hover:text-foreground",
           isActive && "font-semibold text-foreground",
         )}
         onClick={() => {

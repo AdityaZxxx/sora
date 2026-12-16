@@ -83,7 +83,7 @@ const listComponents: EmojiPickerListComponents = {
       {...props}
       aria-label={emoji.label}
       className={cn(
-        "flex size-9 items-center justify-center rounded-md text-xl transition-colors outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
+        "flex size-9 items-center justify-center rounded-md text-xl transition-colors duration-150 ease-out outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset hover-capable:hover:bg-muted",
         emoji.isActive && "bg-muted",
         className,
       )}
@@ -111,7 +111,7 @@ function LucideIconButton({
       aria-pressed={selected}
       onClick={onSelect}
       className={cn(
-        "flex size-9 items-center justify-center rounded-md transition-colors outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
+        "flex size-9 items-center justify-center rounded-md transition-colors duration-150 ease-out outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset hover-capable:hover:bg-muted",
         selected && "bg-muted",
       )}
     >
@@ -182,7 +182,7 @@ export default function CategoryIconPicker({
             aria-selected={tab === value}
             onClick={() => setTab(value)}
             className={cn(
-              "rounded-sm px-2 py-1.5 text-sm font-medium text-muted-foreground transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
+              "rounded-sm px-2 py-1.5 text-sm font-medium text-muted-foreground transition-[color,background-color,box-shadow] duration-150 ease-out outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
               tab === value && "bg-background text-foreground shadow-sm",
             )}
           >
@@ -316,7 +316,7 @@ export default function CategoryIconPicker({
                     })
                   }
                   className={cn(
-                    "flex size-6 items-center justify-center rounded-full transition-shadow outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
+                    "flex size-6 items-center justify-center rounded-full transition-shadow duration-150 ease-out outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
                     iconColor === null &&
                       "ring-2 ring-ring ring-offset-2 ring-offset-popover",
                   )}
@@ -357,7 +357,7 @@ export default function CategoryIconPicker({
                         })
                       }
                       className={cn(
-                        "flex size-6 items-center justify-center rounded-full transition-shadow outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
+                        "flex size-6 items-center justify-center rounded-full transition-shadow duration-150 ease-out outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
                         selected &&
                           "ring-2 ring-ring ring-offset-2 ring-offset-popover",
                       )}

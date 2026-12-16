@@ -42,7 +42,7 @@ export default function Settlements({ currency }: { currency: string | null }) {
 
   return (
     <section className="section">
-      <Card className="transition-all hover:shadow-md">
+      <Card>
         <CardHeader>
           <CardTitle className="text-lg">Settlements</CardTitle>
           <CardDescription>

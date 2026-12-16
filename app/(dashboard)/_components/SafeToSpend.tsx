@@ -55,7 +55,7 @@ const SafeToSpend = ({ currency }: Props) => {
   });
 
   return (
-    <Card className="h-full transition-all hover:shadow-md">
+    <Card className="h-full">
       <CardHeader>
         <div className="flex items-center justify-between gap-3">
           <div className="min-w-0">
@@ -90,7 +90,7 @@ const SafeToSpend = ({ currency }: Props) => {
                 <AnimatedNumber
                   value={moneyNumber(safeToSpend)}
                   {...currencyFlow}
-                  className="text-3xl font-bold tabular-nums"
+                  className="text-3xl font-semibold tracking-tight tabular-nums"
                 />
               </div>
             </div>
