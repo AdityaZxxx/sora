@@ -2,6 +2,7 @@ import type { WalletActionContext } from "@/lib/action-result";
 import type { z } from "zod";
 
 import { resolveDateRange } from "@/lib/dates";
+import { applyApiFixture } from "@/lib/dev-fixtures";
 import { DomainError } from "@/lib/errors";
 import { rejection, unauthorized } from "@/lib/http-error";
 import { timeRoute } from "@/lib/route-timing";
@@ -55,8 +56,8 @@ export function dateRangeFromParams(searchParams: URLSearchParams) {
   );
 }
 
-export function jsonReadResponse<T>(_request: Request, data: T): Response {
-  return new Response(JSON.stringify(data), {
+export function jsonReadResponse<T>(request: Request, data: T): Response {
+  return new Response(JSON.stringify(applyApiFixture(request, data)), {
     headers: {
       "Content-Type": "application/json",
       "Cache-Control": "private, no-cache",

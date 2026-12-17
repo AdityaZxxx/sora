@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 const PrivacyPage = () => {
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-dvh bg-background pt-[env(safe-area-inset-top,0px)]">
       <header className="container pt-6">
         <div className="rounded-xl border bg-card px-6 py-8">
           <div className="space-y-1">

@@ -7,7 +7,7 @@ export const metadata: Metadata = {
 
 const Layout = ({ children }: { children: ReactNode }) => {
   return (
-    <main className="flex min-h-dvh flex-col items-center px-4 py-12">
+    <main className="flex min-h-dvh flex-col items-center pt-[max(3rem,env(safe-area-inset-top,0px))] px-safe pb-[max(3rem,env(safe-area-inset-bottom,0px))]">
       <div className="my-auto w-full max-w-[400px]">{children}</div>
     </main>
   );

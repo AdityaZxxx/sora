@@ -55,7 +55,7 @@ function HistoryLegend({
             aria-pressed={!isHidden}
             aria-label={isHidden ? `Show ${label}` : `Hide ${label}`}
             className={cn(
-              "flex h-9 items-center gap-2 rounded-md px-2 text-sm text-muted-foreground transition-[color,background-color,opacity] duration-150 ease-out focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset hover-capable:hover:bg-accent hover-capable:hover:text-foreground",
+              "flex h-9 items-center gap-2 rounded-md px-2 text-sm text-muted-foreground transition-[color,background-color,opacity] duration-150 ease-out focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset active:bg-accent active:text-foreground hover-capable:hover:bg-accent hover-capable:hover:text-foreground",
               isHidden && "opacity-40",
             )}
           >
@@ -172,11 +172,11 @@ const HistoryResults = ({
 
   return dataAvailable ? (
     <ScrollArea
-      className="h-[312px] w-full md:h-[300px]"
+      className="h-[300px] w-full"
       viewportClassName="w-full overscroll-x-contain pb-3 md:pb-0"
       orientation="horizontal"
     >
-      <div className="h-full min-w-180 pb-3 md:min-w-0 md:pb-0">
+      <div className="h-full min-w-0 pb-3 md:pb-0">
         <HistoryChart
           data={data as HistoryChartRow[]}
           timeframe={timeframe}

@@ -3,6 +3,11 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 import { Button } from "@/components/ui/button";
+import {
+  devDataModeFromHeaders,
+  fixtureDisplayName,
+  fixtureMemberCount,
+} from "@/lib/dev-fixtures";
 
 import CreateTransactionDialog from "./_components/CreateTransactionDialog";
 import DashboardSections from "./_components/DashboardSections";
@@ -27,21 +32,31 @@ export const metadata: Metadata = {
 export const instant = true;
 
 const DashboardPage = async () => {
-  const context = await getDashboardContext();
+  const [context, dataMode] = await Promise.all([
+    getDashboardContext(),
+    devDataModeFromHeaders(),
+  ]);
   if (!context) {
     notFound();
   }
 
+  const viewContext = {
+    ...context,
+    dataMode,
+    memberCount: fixtureMemberCount(dataMode, context.memberCount),
+    userName: fixtureDisplayName(dataMode, context.userName),
+  };
+
   return (
-    <div className="min-h-screen bg-background pb-8">
+    <div className="min-h-dvh bg-background pb-8">
       <div className="container pt-6">
         <div className="rounded-xl border bg-card px-6 py-8">
-          <div className="flex flex-wrap items-center justify-between gap-6">
+          <div className="flex min-h-9 flex-wrap items-center justify-between gap-6">
             <h1 className="text-2xl font-bold">
-              Hello, {context.userName.split(" ")[0]}! 👋
+              Hello, {viewContext.userName.split(" ")[0]}! 👋
             </h1>
 
-            {context.canEdit && (
+            {viewContext.canEdit && (
               <div className="flex items-center gap-3">
                 <CreateTransactionDialog
                   trigger={
@@ -53,8 +68,8 @@ const DashboardPage = async () => {
                     </Button>
                   }
                   type="income"
-                  currency={context.currency}
-                  memberCount={context.memberCount}
+                  currency={viewContext.currency}
+                  memberCount={viewContext.memberCount}
                 />
                 <CreateTransactionDialog
                   trigger={
@@ -66,8 +81,8 @@ const DashboardPage = async () => {
                     </Button>
                   }
                   type="expense"
-                  currency={context.currency}
-                  memberCount={context.memberCount}
+                  currency={viewContext.currency}
+                  memberCount={viewContext.memberCount}
                 />
               </div>
             )}
@@ -76,14 +91,15 @@ const DashboardPage = async () => {
       </div>
       <Suspense fallback={<OverviewSkeleton />}>
         <Overview
-          walletId={context.walletId}
-          userId={context.userId}
-          currency={context.currency}
-          initialDateRange={context.dateRange}
+          walletId={viewContext.walletId}
+          userId={viewContext.userId}
+          currency={viewContext.currency}
+          initialDateRange={viewContext.dateRange}
+          dataMode={viewContext.dataMode}
         />
       </Suspense>
       <Suspense fallback={<DashboardSectionsSkeleton />}>
-        <DashboardSections context={context} />
+        <DashboardSections context={viewContext} />
       </Suspense>
     </div>
   );

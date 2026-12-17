@@ -11,7 +11,10 @@ export default function Logo({ className }: LogoProps) {
     <Link
       href="/"
       aria-label="Sora"
-      className={cn("flex items-center", className)}
+      className={cn(
+        "flex items-center transition-transform duration-150 ease-out active:scale-95",
+        className,
+      )}
     >
       <LogoMark />
     </Link>

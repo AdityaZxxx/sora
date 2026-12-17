@@ -152,10 +152,13 @@ function BudgetCard({
   return (
     <>
       <div className="relative flex flex-col gap-2 rounded-lg border p-4">
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <span className="font-medium">{budget.category}</span>
+        <div className="flex items-start justify-between gap-2">
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
+            <span className="min-w-0 font-medium break-words">
+              {budget.category}
+            </span>
             <Badge
+              className="shrink-0"
               variant={budget.mode === "hard" ? "destructive" : "secondary"}
             >
               {budget.mode}
@@ -170,7 +173,7 @@ function BudgetCard({
                       render={
                         <Button
                           variant="ghost"
-                          className="h-8 w-8 p-0 text-muted-foreground hover:bg-muted"
+                          className="h-8 w-8 shrink-0 p-0 text-muted-foreground hover:bg-muted"
                           aria-label={`Open actions for ${budget.category} budget`}
                         />
                       }

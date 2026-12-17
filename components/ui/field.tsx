@@ -216,11 +216,28 @@ function FieldError({
   );
 }
 
+function FieldErrorSlot({
+  className,
+  children,
+  ...props
+}: React.ComponentProps<"div">) {
+  return (
+    <div
+      data-slot="field-error-slot"
+      className={cn("min-h-5", className)}
+      {...props}
+    >
+      {children}
+    </div>
+  );
+}
+
 export {
   Field,
   FieldLabel,
   FieldDescription,
   FieldError,
+  FieldErrorSlot,
   FieldGroup,
   FieldLegend,
   FieldSeparator,

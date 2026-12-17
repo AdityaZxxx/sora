@@ -1,3 +1,4 @@
+import type { DevDataMode } from "@/lib/dev-data-mode";
 import type { Period, Timeframe } from "@/lib/types";
 
 import { cacheLife } from "next/cache";
@@ -19,6 +20,7 @@ export type DashboardContext = DashboardView & {
   memberCount: number;
   canEdit: boolean;
   canManage: boolean;
+  dataMode: DevDataMode;
 };
 
 function resolveDashboardView(): DashboardView {
@@ -53,6 +55,7 @@ export async function getDashboardContext(): Promise<DashboardContext | null> {
     memberCount: await countWalletMembers(result.wallet.id),
     canEdit: canWrite(result.membership.role),
     canManage: canManage(result.membership.role),
+    dataMode: "demo",
     ...resolveDashboardView(),
   };
 }

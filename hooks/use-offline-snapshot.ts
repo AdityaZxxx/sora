@@ -1,13 +1,15 @@
 "use client";
 
+import type { GetBalanceStatsResponseType } from "@/lib/transactions";
 import type { MemberBalance } from "@/schemas/balances";
 
-import { useQuery } from "@tanstack/react-query";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { useEffect, useSyncExternalStore } from "react";
 
-import { useBalanceStats } from "@/hooks/use-balance-stats";
+import { useSession } from "@/components/providers/SessionProvider";
+import { useOnlineStatus } from "@/hooks/use-online-status";
 import { useActiveWallet } from "@/hooks/use-wallets";
-import { useSession } from "@/lib/auth-client";
+import { logClientError } from "@/instrumentation-client";
 import { DEFAULT_CURRENCY, QUERY_STALE_TIME } from "@/lib/constants";
 import { resolveDateRange } from "@/lib/dates";
 import { fetchReadJson } from "@/lib/fetch-json";
@@ -61,24 +63,7 @@ export function clearOfflineSnapshot() {
   }
 }
 
-function useOnlineStatus() {
-  const [isOnline, setIsOnline] = useState(true);
-
-  useEffect(() => {
-    const update = () => setIsOnline(navigator.onLine);
-    update();
-    window.addEventListener("online", update);
-    window.addEventListener("offline", update);
-    return () => {
-      window.removeEventListener("online", update);
-      window.removeEventListener("offline", update);
-    };
-  }, []);
-
-  return isOnline;
-}
-
-export function useOfflineSnapshot() {
+export function useOfflineSnapshotSync() {
   const isOnline = useOnlineStatus();
   const { data: wallets } = useActiveWallet();
   const { data: session } = useSession();
@@ -96,20 +81,40 @@ export function useOfflineSnapshot() {
   const { data: balances, isFetching: balancesFetching } = useQuery<
     MemberBalance[]
   >({
-    queryKey: queryKeys.balances(walletId ?? ""),
+    queryKey: queryKeys.offlineSnapshot.balances(walletId ?? ""),
     queryFn: () =>
       fetchReadJson("/api/balances", "Failed to fetch balances", {
         schema: MemberBalancesSchema,
       }),
     staleTime: QUERY_STALE_TIME,
+    enabled: walletId !== undefined,
   });
 
-  const { data: stats, isFetching: statsFetching } = useBalanceStats(
-    walletId,
-    range.from,
-    range.to,
-    { enabled: range !== PENDING_RANGE && walletId !== undefined },
-  );
+  const { data: stats, isFetching: statsFetching } =
+    useQuery<GetBalanceStatsResponseType>({
+      queryKey: queryKeys.offlineSnapshot.stats(
+        walletId ?? "",
+        range.from,
+        range.to,
+      ),
+      queryFn: async () => {
+        try {
+          return await fetchReadJson<GetBalanceStatsResponseType>(
+            "/api/stats/balance",
+            "Failed to fetch balance stats",
+            { params: { from: range.from, to: range.to } },
+          );
+        } catch (cause) {
+          logClientError("offlineSnapshot.stats.fetch-failed", {
+            error: cause instanceof Error ? cause.message : String(cause),
+          });
+          throw cause;
+        }
+      },
+      staleTime: QUERY_STALE_TIME,
+      placeholderData: keepPreviousData,
+      enabled: range !== PENDING_RANGE && walletId !== undefined,
+    });
 
   useEffect(() => {
     const marked = document.cookie
@@ -163,6 +168,4 @@ export function useOfflineSnapshot() {
     balancesFetching,
     statsFetching,
   ]);
-
-  return { isOnline };
 }

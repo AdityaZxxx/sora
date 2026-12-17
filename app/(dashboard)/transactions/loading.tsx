@@ -2,7 +2,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 export default function Loading() {
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-dvh bg-background">
       <header className="container pt-6">
         <div className="rounded-xl border bg-card px-6 py-8">
           <div className="flex flex-wrap items-center justify-between gap-4">

@@ -16,6 +16,7 @@ import { toast } from "sonner";
 import { FormActionErrors } from "@/components/FormActionErrors";
 import { FormGate } from "@/components/FormGate";
 import { FormSubmitButton } from "@/components/FormSubmitButton";
+import { useSession } from "@/components/providers/SessionProvider";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import {
@@ -31,6 +32,7 @@ import {
   Field,
   FieldDescription,
   FieldError,
+  FieldErrorSlot,
   FieldLabel,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -50,7 +52,6 @@ import { getMutationClient } from "@/hooks/mutation-client";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { useActiveWallet } from "@/hooks/use-wallets";
 import { actionErrorMessage, unwrapAction } from "@/lib/action-client";
-import { useSession } from "@/lib/auth-client";
 import { QUERY_STALE_TIME } from "@/lib/constants";
 import { fetchReadJson } from "@/lib/fetch-json";
 import {
@@ -403,11 +404,13 @@ const CreateTransactionDialog = ({
               <FieldDescription className="text-xs sm:text-sm">
                 Transaction description (optional)
               </FieldDescription>
-              {state.fieldErrors.description ? (
-                <FieldError id="description-error">
-                  {state.fieldErrors.description}
-                </FieldError>
-              ) : null}
+              <FieldErrorSlot>
+                {state.fieldErrors.description ? (
+                  <FieldError id="description-error">
+                    {state.fieldErrors.description}
+                  </FieldError>
+                ) : null}
+              </FieldErrorSlot>
             </Field>
 
             <Field data-invalid={Boolean(state.fieldErrors.amount)}>
@@ -416,6 +419,8 @@ const CreateTransactionDialog = ({
                 customInput={Input}
                 id="amount"
                 placeholder="0.00"
+                inputMode="decimal"
+                enterKeyHint="next"
                 value={values.amount}
                 onValueChange={(next) =>
                   setValues((current) => ({
@@ -432,11 +437,13 @@ const CreateTransactionDialog = ({
               <FieldDescription className="text-xs sm:text-sm">
                 Transaction amount (required)
               </FieldDescription>
-              {state.fieldErrors.amount ? (
-                <FieldError id="amount-error">
-                  {state.fieldErrors.amount}
-                </FieldError>
-              ) : null}
+              <FieldErrorSlot>
+                {state.fieldErrors.amount ? (
+                  <FieldError id="amount-error">
+                    {state.fieldErrors.amount}
+                  </FieldError>
+                ) : null}
+              </FieldErrorSlot>
             </Field>
 
             <div className="flex flex-col gap-4">
@@ -454,11 +461,13 @@ const CreateTransactionDialog = ({
                 <FieldDescription className="text-xs sm:text-sm">
                   Category used in transaction
                 </FieldDescription>
-                {state.fieldErrors.category ? (
-                  <FieldError id="category-error">
-                    {state.fieldErrors.category}
-                  </FieldError>
-                ) : null}
+                <FieldErrorSlot>
+                  {state.fieldErrors.category ? (
+                    <FieldError id="category-error">
+                      {state.fieldErrors.category}
+                    </FieldError>
+                  ) : null}
+                </FieldErrorSlot>
               </Field>
 
               <Field data-invalid={Boolean(state.fieldErrors.date)}>
@@ -498,11 +507,13 @@ const CreateTransactionDialog = ({
                 <FieldDescription className="text-xs sm:text-sm">
                   Transaction date
                 </FieldDescription>
-                {state.fieldErrors.date ? (
-                  <FieldError id="date-error">
-                    {state.fieldErrors.date}
-                  </FieldError>
-                ) : null}
+                <FieldErrorSlot>
+                  {state.fieldErrors.date ? (
+                    <FieldError id="date-error">
+                      {state.fieldErrors.date}
+                    </FieldError>
+                  ) : null}
+                </FieldErrorSlot>
               </Field>
             </div>
 
@@ -586,6 +597,7 @@ const CreateTransactionDialog = ({
                         <NumericFormat
                           customInput={Input}
                           className="w-28"
+                          inputMode="decimal"
                           value={
                             (splitMode === "percent"
                               ? splitPercents[member.user.id]

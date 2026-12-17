@@ -42,7 +42,7 @@ const AuthField = ({
   ...inputProps
 }: AuthFieldProps) => {
   return (
-    <Field data-invalid={isInvalid}>
+    <Field data-invalid={isInvalid} className="gap-2">
       <FieldLabel htmlFor={name}>{label}</FieldLabel>
       <Input
         id={name}
@@ -55,7 +55,7 @@ const AuthField = ({
         className={cn("h-10 sm:h-9", className)}
         {...inputProps}
       />
-      {isInvalid && <FieldError id={`${name}-error`} errors={errors} />}
+      {isInvalid ? <FieldError id={`${name}-error`} errors={errors} /> : null}
     </Field>
   );
 };

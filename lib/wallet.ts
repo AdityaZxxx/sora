@@ -43,6 +43,16 @@ const listMembershipsForUser = cache(async (userId: string) => {
   });
 });
 
+export async function listWalletRoles(userId: string) {
+  const memberships = await prisma.walletMembership.findMany({
+    where: { userId, leftAt: null },
+    select: { walletId: true, role: true },
+  });
+  return Object.fromEntries(
+    memberships.map((membership) => [membership.walletId, membership.role]),
+  );
+}
+
 async function resolveWalletMembership(userId: string) {
   const memberships = await listMembershipsForUser(userId);
 

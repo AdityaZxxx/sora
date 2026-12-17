@@ -8,6 +8,7 @@ import { useState } from "react";
 import { NumericFormat } from "react-number-format";
 import { toast } from "sonner";
 
+import { PendingContent } from "@/components/PendingContent";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import {
@@ -253,6 +254,7 @@ export default function RecurringItemDialog({
               value={name}
               onChange={(event) => setName(event.target.value)}
               placeholder="Rent, internet, salary…"
+              enterKeyHint="next"
             />
           </Field>
 
@@ -261,6 +263,8 @@ export default function RecurringItemDialog({
             <NumericFormat
               id="recurring-amount"
               customInput={Input}
+              inputMode="decimal"
+              enterKeyHint="next"
               thousandSeparator
               decimalScale={2}
               fixedDecimalScale
@@ -412,13 +416,16 @@ export default function RecurringItemDialog({
               Cancel
             </DialogClose>
             <Button type="submit" disabled={isPending} className="w-auto">
-              {isPending ? (
-                <Loader2 className="animate-spin" />
-              ) : isEdit ? (
-                "Save"
-              ) : (
-                "Add"
-              )}
+              <PendingContent
+                pending={isPending}
+                idle={isEdit ? "Save" : "Add"}
+                busy={
+                  <Loader2
+                    className="animate-spin motion-reduce:animate-none"
+                    aria-hidden="true"
+                  />
+                }
+              />
             </Button>
           </DialogFooter>
         </form>

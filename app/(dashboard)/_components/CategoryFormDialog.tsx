@@ -27,6 +27,7 @@ import {
   Field,
   FieldDescription,
   FieldError,
+  FieldErrorSlot,
   FieldLabel,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -271,11 +272,13 @@ const CategoryFormDialog = ({
                   : "This is how your category will appear in the app."}
                 {permissionNote ? ` ${permissionNote}` : null}
               </FieldDescription>
-              {state.fieldErrors.name ? (
-                <FieldError id={`${idPrefix}name-error`}>
-                  {state.fieldErrors.name}
-                </FieldError>
-              ) : null}
+              <FieldErrorSlot>
+                {state.fieldErrors.name ? (
+                  <FieldError id={`${idPrefix}name-error`}>
+                    {state.fieldErrors.name}
+                  </FieldError>
+                ) : null}
+              </FieldErrorSlot>
             </Field>
 
             <Field data-invalid={Boolean(state.fieldErrors.icon)}>
@@ -317,7 +320,7 @@ const CategoryFormDialog = ({
                     </div>
                   )}
                 </PopoverTrigger>
-                <PopoverContent className="w-[22rem]">
+                <PopoverContent className="w-[22rem] max-w-[calc(100vw-2rem)]">
                   <CategoryIconPicker
                     icon={values.icon}
                     iconKind={values.iconKind}
@@ -328,11 +331,13 @@ const CategoryFormDialog = ({
                   />
                 </PopoverContent>
               </Popover>
-              {state.fieldErrors.icon ? (
-                <FieldError id={`${idPrefix}icon-error`}>
-                  {state.fieldErrors.icon}
-                </FieldError>
-              ) : null}
+              <FieldErrorSlot>
+                {state.fieldErrors.icon ? (
+                  <FieldError id={`${idPrefix}icon-error`}>
+                    {state.fieldErrors.icon}
+                  </FieldError>
+                ) : null}
+              </FieldErrorSlot>
             </Field>
             <DialogFooter>
               <DialogClose

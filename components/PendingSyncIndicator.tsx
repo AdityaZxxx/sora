@@ -52,7 +52,7 @@ export default function PendingSyncIndicator() {
   const firstFailed = failed[0];
 
   return (
-    <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 bg-muted px-4 py-2 text-center text-sm font-medium">
+    <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 bg-muted px-4 py-2 text-center text-sm font-medium shadow-sm">
       {pending.length > 0 && (
         <p role="status" className="flex items-center gap-2 text-amber-950">
           <CloudUpload className="h-4 w-4 shrink-0" aria-hidden="true" />

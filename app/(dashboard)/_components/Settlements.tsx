@@ -55,20 +55,26 @@ export default function Settlements({ currency }: { currency: string | null }) {
             {settlements.map((settlement) => (
               <div
                 key={settlement.id}
-                className="flex items-center justify-between gap-3 rounded-lg border p-3"
+                className="flex flex-col gap-2 rounded-lg border p-3 sm:flex-row sm:items-center sm:justify-between sm:gap-3"
               >
-                <div className="flex min-w-0 items-center gap-3">
+                <div className="flex min-w-0 items-start gap-3 sm:items-center">
                   <Handshake
                     aria-hidden="true"
-                    className="h-4 w-4 shrink-0 text-muted-foreground"
+                    className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground sm:mt-0"
                   />
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-medium">
-                      {!settlement.isParty
-                        ? "A settlement was recorded"
-                        : settlement.isPayer
-                          ? `You paid ${settlement.receiverName}`
-                          : `${settlement.payerName} paid you`}
+                    <p className="text-sm font-medium wrap-anywhere">
+                      {!settlement.isParty ? (
+                        "A settlement was recorded"
+                      ) : settlement.isPayer ? (
+                        <>
+                          You paid <bdi>{settlement.receiverName}</bdi>
+                        </>
+                      ) : (
+                        <>
+                          <bdi>{settlement.payerName}</bdi> paid you
+                        </>
+                      )}
                     </p>
                     <p className="text-xs text-muted-foreground">
                       {new Date(settlement.date).toLocaleDateString()}
@@ -76,7 +82,7 @@ export default function Settlements({ currency }: { currency: string | null }) {
                   </div>
                 </div>
                 {settlement.isParty && settlement.amount !== null && (
-                  <span className="shrink-0 text-sm font-semibold tabular-nums">
+                  <span className="shrink-0 text-sm font-semibold whitespace-nowrap tabular-nums">
                     {formatter.format(moneyNumber(settlement.amount))}
                   </span>
                 )}

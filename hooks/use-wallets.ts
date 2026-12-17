@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 
-import { POLL_INTERVAL } from "@/lib/constants";
+import { POLL_INTERVAL, QUERY_STALE_TIME } from "@/lib/constants";
 import { fetchReadJson } from "@/lib/fetch-json";
 import { queryKeys } from "@/lib/query-keys";
 
@@ -22,7 +22,7 @@ export function useWallets() {
     queryKey: queryKeys.wallets,
     queryFn: () =>
       fetchReadJson<WalletsResponse>("/api/wallets", "Failed to load wallets"),
-    staleTime: POLL_INTERVAL,
+    staleTime: QUERY_STALE_TIME,
     refetchInterval: POLL_INTERVAL,
     refetchOnWindowFocus: true,
   });

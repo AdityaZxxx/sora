@@ -50,7 +50,7 @@ export default function InsightsTrendChart({ months, formatter }: Props) {
   const mountRef = useRef<HTMLDivElement>(null);
   const shouldReduceMotion = useReducedMotion();
   const isDesktop = useMediaQuery("(min-width: 768px)");
-  const chartLabel = `Income and expense trend over the last ${months.length} months`;
+  const chartLabel = `Income and expense trend over the last ${months.length} ${months.length === 1 ? "month" : "months"}`;
 
   useEffect(() => {
     const container = mountRef.current;
@@ -145,8 +145,8 @@ export default function InsightsTrendChart({ months, formatter }: Props) {
           itemStyle: { color: income },
           areaStyle: income ? { color: income, opacity: 0.16 } : undefined,
           data: values.map((value) => value.income),
-          animationDuration: shouldReduceMotion ? 0 : 1100,
-          animationDelay: shouldReduceMotion ? 0 : 150,
+          animationDuration: shouldReduceMotion ? 0 : 600,
+          animationDelay: shouldReduceMotion ? 0 : 60,
         },
         {
           name: "Expense",
@@ -159,8 +159,8 @@ export default function InsightsTrendChart({ months, formatter }: Props) {
           itemStyle: { color: expense },
           areaStyle: expense ? { color: expense, opacity: 0.16 } : undefined,
           data: values.map((value) => value.expense),
-          animationDuration: shouldReduceMotion ? 0 : 1100,
-          animationDelay: shouldReduceMotion ? 0 : 300,
+          animationDuration: shouldReduceMotion ? 0 : 600,
+          animationDelay: shouldReduceMotion ? 0 : 120,
         },
       ],
     });

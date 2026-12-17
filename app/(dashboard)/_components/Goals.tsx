@@ -106,13 +106,20 @@ const Goals = ({
               const reached = toMoney(goal.contributed).gte(goal.target);
               return (
                 <div key={goal.id} className="space-y-2 rounded-lg border p-4">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="flex min-w-0 flex-col gap-0.5 sm:flex-row sm:items-center sm:gap-3">
-                      <span className="truncate text-sm font-medium">
-                        {goal.name}
-                      </span>
+                  <div className="flex items-start justify-between gap-2">
+                    <span className="flex min-w-0 flex-1 flex-col gap-0.5 sm:flex-row sm:items-center sm:gap-3">
+                      <Tooltip>
+                        <TooltipTrigger
+                          render={
+                            <span className="line-clamp-2 min-w-0 text-sm font-medium break-words" />
+                          }
+                        >
+                          {goal.name}
+                        </TooltipTrigger>
+                        <TooltipContent>{goal.name}</TooltipContent>
+                      </Tooltip>
                       {goal.deadline && (
-                        <span className="text-xs text-muted-foreground">
+                        <span className="shrink-0 text-xs whitespace-nowrap text-muted-foreground">
                           by {format(new Date(goal.deadline), "PPP")}
                         </span>
                       )}

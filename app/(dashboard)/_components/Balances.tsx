@@ -81,21 +81,28 @@ const Balances = ({ currency, canEdit = true, initialBalances }: Props) => {
             {balances.map((balance) => (
               <div
                 key={balance.userId}
-                className="flex items-center justify-between gap-2 rounded-lg border p-4"
+                className="flex flex-col gap-1 rounded-lg border p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-3"
               >
-                <span className="text-sm font-medium">{balance.name}</span>
+                <span className="min-w-0 text-sm font-medium wrap-anywhere">
+                  <bdi>{balance.name}</bdi>
+                </span>
                 {toMoney(balance.balance).isZero() ? (
-                  <span className="text-sm text-muted-foreground">
+                  <span className="text-sm text-muted-foreground sm:shrink-0">
                     All settled up
                   </span>
                 ) : toMoney(balance.balance).gt(0) ? (
-                  <span className="text-sm font-semibold text-expense-foreground tabular-nums">
-                    You owe {formatter.format(moneyNumber(balance.balance))}
+                  <span className="min-w-0 text-sm font-semibold text-expense-foreground tabular-nums sm:shrink-0 sm:text-right">
+                    You owe{" "}
+                    <span className="whitespace-nowrap">
+                      {formatter.format(moneyNumber(balance.balance))}
+                    </span>
                   </span>
                 ) : (
-                  <span className="text-sm font-semibold text-income-foreground tabular-nums">
-                    {balance.name} owes you{" "}
-                    {formatter.format(-moneyNumber(balance.balance))}
+                  <span className="min-w-0 text-sm font-semibold text-income-foreground tabular-nums sm:shrink-0 sm:text-right">
+                    <bdi>{balance.name}</bdi> owes you{" "}
+                    <span className="whitespace-nowrap">
+                      {formatter.format(-moneyNumber(balance.balance))}
+                    </span>
                   </span>
                 )}
               </div>

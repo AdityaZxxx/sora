@@ -11,6 +11,7 @@ import { useBalanceStats } from "@/hooks/use-balance-stats";
 import { DEFAULT_CURRENCY } from "@/lib/constants";
 import { getNumberFlowCurrencyProps } from "@/lib/helpers";
 import { moneyNumber, toMoney } from "@/lib/money";
+import { cn } from "@/lib/utils";
 
 interface Props {
   walletId: string;
@@ -32,37 +33,40 @@ const StatsCards = ({ walletId, from, to, currency }: Props) => {
 
   return (
     <div className="space-y-4">
-      <div className="grid w-full grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+      <div className="grid w-full grid-cols-2 gap-3 md:grid-cols-3 md:gap-6">
         <StatCard
+          className="md:order-1"
           currencyFlow={currencyFlow}
           value={moneyNumber(income)}
           title="Income"
           trend="up"
           icon={
-            <div className="flex items-center justify-center rounded-lg bg-income-soft p-3">
-              <TrendingUp className="h-6 w-6 text-income-foreground" />
+            <div className="flex items-center justify-center rounded-lg bg-income-soft p-2 md:p-3">
+              <TrendingUp className="size-5 text-income-foreground md:size-6" />
             </div>
           }
         />
         <StatCard
+          className="md:order-2"
           currencyFlow={currencyFlow}
           value={moneyNumber(expense)}
           title="Expense"
           trend="down"
           icon={
-            <div className="flex items-center justify-center rounded-lg bg-expense-soft p-3">
-              <TrendingDown className="h-6 w-6 text-expense-foreground" />
+            <div className="flex items-center justify-center rounded-lg bg-expense-soft p-2 md:p-3">
+              <TrendingDown className="size-5 text-expense-foreground md:size-6" />
             </div>
           }
         />
         <StatCard
+          className="order-first col-span-2 md:order-3 md:col-span-1"
           currencyFlow={currencyFlow}
           value={moneyNumber(net)}
           title="Balance"
           trend={toMoney(net).gte(0) ? "up" : "down"}
           icon={
-            <div className="flex items-center justify-center rounded-lg bg-primary/10 p-3">
-              <Wallet className="h-6 w-6 text-primary" />
+            <div className="flex items-center justify-center rounded-lg bg-primary/10 p-2 md:p-3">
+              <Wallet className="size-5 text-primary md:size-6" />
             </div>
           }
         />
@@ -79,9 +83,17 @@ interface StatCardProps {
   title: string;
   icon: ReactNode;
   trend?: "up" | "down";
+  className?: string;
 }
 
-function StatCard({ currencyFlow, value, title, icon, trend }: StatCardProps) {
+function StatCard({
+  currencyFlow,
+  value,
+  title,
+  icon,
+  trend,
+  className,
+}: StatCardProps) {
   const trendColor =
     trend === "up" ? "text-income-foreground" : "text-expense-foreground";
   const trendBg = trend === "up" ? "bg-income-soft" : "bg-expense-soft";
@@ -89,32 +101,32 @@ function StatCard({ currencyFlow, value, title, icon, trend }: StatCardProps) {
   const [today] = useState(() => new Date());
 
   return (
-    <Card className="flex h-full flex-col p-6">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
+    <Card className={cn("flex h-full flex-col p-3.5 md:p-6", className)}>
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex min-w-0 items-center gap-2 md:gap-3">
           {icon}
-          <span className="text-sm font-medium text-muted-foreground">
+          <span className="text-xs font-medium text-muted-foreground sm:text-sm">
             {title}
           </span>
         </div>
         {trend && (
           <span
-            className={`rounded-full px-2 py-1 text-xs ${trendBg} ${trendColor}`}
+            className={`hidden shrink-0 rounded-full px-2 py-1 text-xs sm:inline-flex ${trendBg} ${trendColor}`}
           >
             {trend === "up" ? "+" : "-"}
           </span>
         )}
       </div>
 
-      <div className="mt-4">
+      <div className="mt-3 md:mt-4">
         <AnimatedNumber
           value={value}
           {...currencyFlow}
-          className="text-xl font-semibold text-foreground tabular-nums"
+          className="text-base font-semibold text-foreground tabular-nums min-[380px]:text-lg md:text-xl"
         />
       </div>
 
-      <div className="mt-2 text-xs text-muted-foreground">
+      <div className="mt-1.5 text-xs text-muted-foreground md:mt-2">
         {today.toLocaleDateString(undefined, {
           month: "short",
           day: "numeric",

@@ -2,7 +2,8 @@
 
 import { LogOut } from "lucide-react";
 
-import { authClient } from "@/lib/auth-client";
+import { useSession } from "@/components/providers/SessionProvider";
+import { initials } from "@/lib/initials";
 
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 import {
@@ -18,19 +19,12 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "./ui/tooltip";
 import { useSignOut } from "./use-sign-out";
 
 export default function UserMenu() {
-  const { data: session } = authClient.useSession();
+  const { data: session } = useSession();
   const signOut = useSignOut();
 
   if (!session) {
     return null;
   }
-
-  const initials = session.user.name
-    .split(" ")
-    .map((part) => part[0])
-    .join("")
-    .slice(0, 2)
-    .toUpperCase();
 
   return (
     <Tooltip>
@@ -50,7 +44,7 @@ export default function UserMenu() {
         >
           <Avatar className="h-8 w-8">
             <AvatarImage src={session.user.image ?? undefined} />
-            <AvatarFallback>{initials}</AvatarFallback>
+            <AvatarFallback>{initials(session.user.name)}</AvatarFallback>
           </Avatar>
         </TooltipTrigger>
         <DropdownMenuContent align="end" className="w-56">
@@ -64,9 +58,16 @@ export default function UserMenu() {
                 </TooltipTrigger>
                 <TooltipContent>{session.user.name}</TooltipContent>
               </Tooltip>
-              <span className="truncate text-xs font-normal text-muted-foreground">
-                {session.user.email}
-              </span>
+              <Tooltip>
+                <TooltipTrigger
+                  render={
+                    <span className="truncate text-xs font-normal text-muted-foreground" />
+                  }
+                >
+                  {session.user.email}
+                </TooltipTrigger>
+                <TooltipContent>{session.user.email}</TooltipContent>
+              </Tooltip>
             </DropdownMenuLabel>
           </DropdownMenuGroup>
           <DropdownMenuSeparator />

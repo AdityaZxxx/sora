@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { Loader2 } from "lucide-react";
 import { useFormStatus } from "react-dom";
 
+import { PendingContent } from "@/components/PendingContent";
 import { Button } from "@/components/ui/button";
 
 interface AuthSubmitButtonProps {
@@ -25,13 +26,19 @@ const AuthSubmitButton = ({
       disabled={pending}
       aria-busy={pending}
     >
-      {pending && (
-        <Loader2
-          className="size-4 animate-spin motion-reduce:animate-none"
-          aria-hidden="true"
-        />
-      )}
-      {pending ? pendingLabel : children}
+      <PendingContent
+        pending={pending}
+        idle={children}
+        busy={
+          <>
+            <Loader2
+              className="size-4 animate-spin motion-reduce:animate-none"
+              aria-hidden="true"
+            />
+            {pendingLabel}
+          </>
+        }
+      />
     </Button>
   );
 };

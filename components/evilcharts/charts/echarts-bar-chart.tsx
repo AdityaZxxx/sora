@@ -54,7 +54,8 @@ export interface EChartsBarChartProps<TData extends Record<string, unknown>> {
   className?: string;
   xDataKey?: keyof TData & string;
   barGap?: number;
-  barCategoryGap?: number;
+  barCategoryGap?: number | string;
+  barMaxWidth?: number;
   ariaLabel?: string;
   categoryLabel?: string;
   valueFormatter?: (value: number) => string;
@@ -150,7 +151,8 @@ function buildChartOption(
   categoryKey: string,
   resolved: ResolvedColors,
   barGap: number | undefined,
-  barCategoryGap: number | undefined,
+  barCategoryGap: number | string | undefined,
+  barMaxWidth: number | undefined,
 ): EChartsOption {
   const { tokens } = resolved;
   const { bars, xAxis: categorySlot, yAxis: valueSlot, showGrid } = collected;
@@ -216,6 +218,7 @@ function buildChartOption(
       ),
       barGap,
       barCategoryGap,
+      barMaxWidth,
       cursor: "default",
       itemStyle: {
         color: barPaint(resolved.series[bar.dataKey] ?? []),
@@ -249,6 +252,7 @@ export function EChartsBarChart<TData extends Record<string, unknown>>({
   xDataKey,
   barGap,
   barCategoryGap,
+  barMaxWidth,
   ariaLabel,
   categoryLabel,
   valueFormatter,
@@ -334,6 +338,7 @@ export function EChartsBarChart<TData extends Record<string, unknown>>({
         resolved,
         barGap,
         barCategoryGap,
+        barMaxWidth,
       );
       const merged = chartOptions ? { ...option, ...chartOptions } : option;
       Object.assign(merged, {
@@ -357,6 +362,7 @@ export function EChartsBarChart<TData extends Record<string, unknown>>({
     data,
     barGap,
     barCategoryGap,
+    barMaxWidth,
     shouldReduceMotion,
   ]);
 

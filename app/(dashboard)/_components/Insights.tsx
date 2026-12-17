@@ -120,6 +120,15 @@ const Insights = ({ currency, memberCount }: Props) => {
         ? "text-income-foreground"
         : "text-expense-foreground";
 
+  const comparisonNote =
+    currentRate === undefined
+      ? "No income this month"
+      : previousRate === undefined
+        ? previous
+          ? `No income in ${previousMonthLabel(previous)} to compare`
+          : "No earlier month to compare"
+        : undefined;
+
   return (
     <div className="section grid gap-6 lg:grid-cols-3">
       <Card className="flex flex-col justify-center">
@@ -156,22 +165,24 @@ const Insights = ({ currency, memberCount }: Props) => {
             )}
           </div>
           <p className="text-sm text-muted-foreground">
-            {deltaPt === undefined ? (
-              <span className="tabular-nums">– pt</span>
-            ) : (
-              <span
-                className={cn(
-                  "tabular-nums",
-                  deltaPt >= 0
-                    ? "text-income-foreground"
-                    : "text-expense-foreground",
-                )}
-              >
-                {deltaPt >= 0 ? "+" : "-"}
-                {Math.abs(deltaPt)} pt
-              </span>
-            )}{" "}
-            vs {previousMonthLabel(previous)}
+            {comparisonNote !== undefined ? (
+              comparisonNote
+            ) : deltaPt !== undefined ? (
+              <>
+                <span
+                  className={cn(
+                    "tabular-nums",
+                    deltaPt >= 0
+                      ? "text-income-foreground"
+                      : "text-expense-foreground",
+                  )}
+                >
+                  {deltaPt >= 0 ? "+" : "-"}
+                  {Math.abs(deltaPt)} pt
+                </span>{" "}
+                vs {previousMonthLabel(previous)}
+              </>
+            ) : null}
           </p>
         </CardContent>
       </Card>

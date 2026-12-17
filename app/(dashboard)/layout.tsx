@@ -2,15 +2,18 @@ import type { ReactNode } from "react";
 
 import { Suspense } from "react";
 
+import DevDataToggle from "@/components/DevDataToggle";
 import InstallPrompt from "@/components/InstallPrompt";
-import Navbar from "@/components/Navbar";
+import NavbarFallback from "@/components/NavbarFallback";
 import NewExpenseShortcut from "@/components/NewExpenseShortcut";
 import OfflineIndicator from "@/components/OfflineIndicator";
 import PendingSyncIndicator from "@/components/PendingSyncIndicator";
+import { devDataModeFromHeaders } from "@/lib/dev-fixtures";
 
 import SeededDashboardShell from "./_components/SeededDashboardShell";
 
-const Layout = ({ children }: { children: ReactNode }) => {
+const Layout = async ({ children }: { children: ReactNode }) => {
+  const dataMode = await devDataModeFromHeaders();
   return (
     <div className="relative flex h-dvh w-full flex-col">
       <a
@@ -19,15 +22,20 @@ const Layout = ({ children }: { children: ReactNode }) => {
       >
         Skip to content
       </a>
-      <OfflineIndicator />
-      <PendingSyncIndicator />
+      <div className="pointer-events-none fixed inset-x-0 top-0 z-50 flex flex-col pt-[env(safe-area-inset-top,0px)] *:pointer-events-auto">
+        <OfflineIndicator />
+        <PendingSyncIndicator />
+      </div>
       <NewExpenseShortcut />
-      <Suspense fallback={<Navbar />}>
-        <SeededDashboardShell>
+      <Suspense fallback={<NavbarFallback />}>
+        <SeededDashboardShell dataMode={dataMode}>
           <main id="main-content" className="w-full flex-1">
             {children}
           </main>
         </SeededDashboardShell>
+      </Suspense>
+      <Suspense fallback={null}>
+        <DevDataToggle />
       </Suspense>
       <InstallPrompt />
     </div>

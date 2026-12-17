@@ -13,7 +13,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 
-import { authClient } from "@/lib/auth-client";
+import { useSession } from "@/components/providers/SessionProvider";
+import { initials } from "@/lib/initials";
 
 import { cn } from "../lib/utils";
 import Logo from "./Logo";
@@ -35,7 +36,7 @@ import WalletSwitcher from "./WalletSwitcher";
 
 export default function Navbar() {
   return (
-    <div className="border-b bg-background">
+    <div className="border-b bg-background pt-[env(safe-area-inset-top,0px)]">
       <nav className="container flex items-center justify-between">
         <div className="flex min-h-15 items-center gap-x-4">
           <Logo className="size-8" />
@@ -75,16 +76,9 @@ const items = [
 
 function MobileMenu() {
   const [isOpen, setIsOpen] = useState(false);
-  const { data: session } = authClient.useSession();
+  const { data: session } = useSession();
   const signOut = useSignOut();
   const pathname = usePathname();
-  const initials = session?.user.name
-    .split(" ")
-    .map((part) => part[0])
-    .join("")
-    .slice(0, 2)
-    .toUpperCase();
-
   return (
     <div className="block md:hidden">
       <Sheet open={isOpen} onOpenChange={setIsOpen}>
@@ -107,7 +101,7 @@ function MobileMenu() {
           <TooltipContent>Menu</TooltipContent>
         </Tooltip>
         <SheetContent
-          className="flex w-[320px] max-w-[calc(100vw-2rem)] flex-col gap-0 p-0"
+          className="flex w-[320px] max-w-[calc(100vw-2rem)] flex-col gap-0"
           side="left"
           showCloseButton={false}
         >
@@ -141,7 +135,7 @@ function MobileMenu() {
                     onClick={() => setIsOpen(false)}
                     aria-current={isActive ? "page" : undefined}
                     className={cn(
-                      "flex h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium text-muted-foreground transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset hover-capable:hover:bg-accent hover-capable:hover:text-accent-foreground",
+                      "flex h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium text-muted-foreground transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset active:bg-accent active:text-accent-foreground hover-capable:hover:bg-accent hover-capable:hover:text-accent-foreground",
                       isActive && "bg-accent text-accent-foreground",
                     )}
                   >
@@ -157,15 +151,24 @@ function MobileMenu() {
               <div className="flex items-center gap-3 px-2 py-2">
                 <Avatar className="h-9 w-9">
                   <AvatarImage src={session.user.image ?? undefined} />
-                  <AvatarFallback>{initials}</AvatarFallback>
+                  <AvatarFallback>
+                    {session ? initials(session.user.name) : ""}
+                  </AvatarFallback>
                 </Avatar>
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-medium">
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-medium break-words">
                     {session.user.name}
                   </p>
-                  <p className="truncate text-xs text-muted-foreground">
-                    {session.user.email}
-                  </p>
+                  <Tooltip>
+                    <TooltipTrigger
+                      render={
+                        <p className="truncate text-xs text-muted-foreground" />
+                      }
+                    >
+                      {session.user.email}
+                    </TooltipTrigger>
+                    <TooltipContent>{session.user.email}</TooltipContent>
+                  </Tooltip>
                 </div>
               </div>
             )}
@@ -177,7 +180,7 @@ function MobileMenu() {
                     setIsOpen(false);
                     void signOut();
                   }}
-                  className="flex h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium text-destructive transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset hover-capable:hover:bg-destructive/10"
+                  className="flex h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium text-destructive transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset active:bg-destructive/10 hover-capable:hover:bg-destructive/10"
                 >
                   <LogOut className="h-4 w-4 shrink-0" aria-hidden="true" />
                   Sign out

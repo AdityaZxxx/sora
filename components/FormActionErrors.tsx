@@ -4,11 +4,11 @@ import type { FormActionState } from "@/lib/form-action";
 
 export function FormActionErrors({ state }: { state: FormActionState }) {
   if (state.status !== "error") {
-    return null;
+    return <div aria-hidden="true" className="min-h-5" />;
   }
 
   return (
-    <div className="space-y-1">
+    <div className="min-h-5 space-y-1">
       <p role="alert" className="text-sm text-destructive">
         {state.message}
       </p>

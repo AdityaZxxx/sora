@@ -117,8 +117,9 @@ export default function HistoryChart({
     <EChartsBarChart
       data={rows}
       config={chartConfig}
-      barCategoryGap={8}
+      barCategoryGap={timeframe !== "year" && rows.length > 14 ? "20%" : 8}
       barGap={1}
+      barMaxWidth={48}
       className="h-full w-full"
       xDataKey="key"
       ariaLabel={`Income and expense by ${timeframe === "year" ? "month" : "day"}`}

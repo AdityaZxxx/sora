@@ -5,6 +5,7 @@ import { Suspense } from "react";
 
 import { DEFAULT_CURRENCY } from "@/lib/constants";
 import { resolveDateRange, utcDateValue } from "@/lib/dates";
+import { devDataModeFromHeaders } from "@/lib/dev-fixtures";
 import {
   hydrationStateFor,
   seedContextFor,
@@ -62,6 +63,7 @@ const SeededTransactions = async () => {
     result.wallet.id,
     result.session.user.id,
     dateRange,
+    await devDataModeFromHeaders(),
   );
   const transactionsHistory = await seededReads.transactionsHistory.read(ctx);
 

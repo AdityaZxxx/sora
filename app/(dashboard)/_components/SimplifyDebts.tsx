@@ -67,14 +67,18 @@ const SimplifyDebts = ({ currency }: Props) => {
               {transfers.map((transfer) => (
                 <div
                   key={`${transfer.fromUserId}-${transfer.toUserId}`}
-                  className="flex items-center justify-between gap-2 rounded-lg border p-4"
+                  className="flex flex-col gap-1 rounded-lg border p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-3"
                 >
-                  <span className="flex min-w-0 items-center gap-2 text-sm font-medium">
-                    <span className="truncate">{transfer.fromName}</span>
+                  <span className="flex min-w-0 flex-wrap items-center gap-2 text-sm font-medium">
+                    <span className="min-w-0 wrap-anywhere">
+                      <bdi>{transfer.fromName}</bdi>
+                    </span>
                     <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground" />
-                    <span className="truncate">{transfer.toName}</span>
+                    <span className="min-w-0 wrap-anywhere">
+                      <bdi>{transfer.toName}</bdi>
+                    </span>
                   </span>
-                  <span className="text-sm font-semibold tabular-nums">
+                  <span className="shrink-0 text-sm font-semibold whitespace-nowrap tabular-nums">
                     {formatter.format(moneyNumber(transfer.amount))}
                   </span>
                 </div>

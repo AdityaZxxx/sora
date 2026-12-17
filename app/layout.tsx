@@ -2,23 +2,13 @@ import "./globals.css";
 
 import type { Metadata, Viewport } from "next";
 
-import { Geist, Geist_Mono } from "next/font/google";
+import { preload } from "react-dom";
 
 import RootProvider from "@/components/providers/RootProvider";
 import { Toaster } from "@/components/ui/sonner";
 
 export const siteUrl =
   process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -67,10 +57,12 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#0E0F10" },
-  ],
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  interactiveWidget: "resizes-content",
+  colorScheme: "light dark",
+  themeColor: "#0E0F10",
 };
 
 export default function RootLayout({
@@ -78,14 +70,29 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  preload("/fonts/geist-latin.woff2", {
+    as: "font",
+    type: "font/woff2",
+    crossOrigin: "anonymous",
+    fetchPriority: "high",
+  });
+
   return (
-    <html
-      lang="en"
-      suppressHydrationWarning
-      className={`${geistSans.variable} ${geistMono.variable}`}
-    >
+    <html lang="en" suppressHydrationWarning>
       <body className="mx-auto max-w-7xl antialiased">
-        <Toaster richColors position="bottom-right" />
+        <Toaster
+          richColors
+          position="bottom-right"
+          offset={{
+            bottom: "calc(2rem + env(safe-area-inset-bottom, 0px))",
+            right: "calc(2rem + env(safe-area-inset-right, 0px))",
+          }}
+          mobileOffset={{
+            bottom: "calc(1rem + env(safe-area-inset-bottom, 0px))",
+            left: "calc(1rem + env(safe-area-inset-left, 0px))",
+            right: "calc(1rem + env(safe-area-inset-right, 0px))",
+          }}
+        />
         <RootProvider>{children}</RootProvider>
       </body>
     </html>

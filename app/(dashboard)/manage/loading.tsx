@@ -8,7 +8,7 @@ const SectionCard = ({ children }: { children: ReactNode }) => (
 
 export default function Loading() {
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-dvh bg-background">
       <header className="container pt-6">
         <div className="space-y-2 rounded-xl border bg-card px-6 py-8">
           <Skeleton className="h-8 w-32" />

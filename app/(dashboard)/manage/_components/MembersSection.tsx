@@ -7,6 +7,8 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import MiddleEllipsis from "@/components/MiddleEllipsis";
+import { useSession } from "@/components/providers/SessionProvider";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -44,7 +46,6 @@ import {
 import { useCallerRole, useFormerMembers } from "@/hooks/use-members";
 import { useActiveWallet } from "@/hooks/use-wallets";
 import { actionErrorMessage, unwrapAction } from "@/lib/action-client";
-import { useSession } from "@/lib/auth-client";
 import {
   CO_OWNER_ROLE,
   MEMBER_ROLE,
@@ -53,6 +54,8 @@ import {
   VIEWER_ROLE,
 } from "@/lib/constants";
 import { fetchReadJson } from "@/lib/fetch-json";
+import { formatCount } from "@/lib/helpers";
+import { initials } from "@/lib/initials";
 import { queryKeys } from "@/lib/query-keys";
 import {
   canRemoveMember,
@@ -71,6 +74,8 @@ import LeaveWalletDialog from "./LeaveWalletDialog";
 import RemoveMemberDialog from "./RemoveMemberDialog";
 
 type Members = Awaited<ReturnType<typeof listMembers>>;
+
+const MEMBERS_PAGE_SIZE = 20;
 
 const MembersSection = () => {
   const { data: session } = useSession();
@@ -93,6 +98,13 @@ const MembersSection = () => {
   });
 
   const { role: callerRole } = useCallerRole();
+  const [visibleState, setVisibleState] = useState({
+    walletId,
+    count: MEMBERS_PAGE_SIZE,
+  });
+  const visibleCount =
+    visibleState.walletId === walletId ? visibleState.count : MEMBERS_PAGE_SIZE;
+
   const [transferTarget, setTransferTarget] = useState<{
     userId: string;
     name: string;
@@ -222,37 +234,35 @@ const MembersSection = () => {
             <Skeleton className="h-24 w-full" />
           ) : (
             <div className="divide-y">
-              {members.map((member) => {
+              {members.slice(0, visibleCount).map((member) => {
                 const isSelf = member.user.id === session?.user.id;
-                const initials = member.user.name
-                  .split(" ")
-                  .map((part) => part[0])
-                  .join("")
-                  .slice(0, 2)
-                  .toUpperCase();
                 return (
                   <div
                     key={member.userId}
-                    className="flex items-center gap-3 py-3 first:pt-0 last:pb-0"
+                    className="flex flex-col gap-3 py-3 first:pt-0 last:pb-0 sm:flex-row sm:items-center"
                   >
-                    <div className="flex min-w-0 flex-1 items-center gap-3">
-                      <Avatar>
+                    <div className="flex min-w-0 flex-1 items-start gap-3 sm:items-center">
+                      <Avatar className="shrink-0">
                         <AvatarImage src={member.user.image ?? undefined} />
-                        <AvatarFallback>{initials}</AvatarFallback>
+                        <AvatarFallback>
+                          {initials(member.user.name)}
+                        </AvatarFallback>
                       </Avatar>
                       <div className="min-w-0">
-                        <p className="truncate text-sm font-medium">
+                        <p className="text-sm font-medium wrap-anywhere">
                           {member.user.name}
                           {isSelf ? " (you)" : ""}
                         </p>
-                        <p className="truncate text-xs text-muted-foreground">
-                          {member.user.email}
-                        </p>
+                        <div className="min-w-0 text-xs text-muted-foreground">
+                          <MiddleEllipsis text={member.user.email} />
+                        </div>
                       </div>
                     </div>
                     {isSelf ? (
-                      <div className="flex shrink-0 items-center gap-2">
-                        <Badge variant="secondary">{member.role}</Badge>
+                      <div className="flex shrink-0 flex-wrap items-center gap-2 max-sm:pl-12">
+                        <Badge variant="secondary">
+                          {roleLabel(parseMemberRole(member.role))}
+                        </Badge>
                         <Mail className="h-4 w-4 shrink-0 text-muted-foreground" />
                         <span className="hidden text-xs whitespace-nowrap text-muted-foreground sm:inline">
                           Email digest
@@ -267,7 +277,7 @@ const MembersSection = () => {
                         />
                       </div>
                     ) : (
-                      <div className="flex shrink-0 items-center gap-2">
+                      <div className="flex shrink-0 flex-wrap items-center gap-2 max-sm:pl-12">
                         {callerRole != null &&
                         canSetRole(
                           callerRole,
@@ -380,6 +390,41 @@ const MembersSection = () => {
                   </div>
                 );
               })}
+              {members.length > visibleCount && (
+                <div className="flex flex-col items-start gap-2 pt-3 sm:flex-row sm:items-center sm:justify-between">
+                  <p className="text-xs text-muted-foreground">
+                    Showing{" "}
+                    {formatCount(Math.min(visibleCount, members.length))} of{" "}
+                    {formatCount(members.length)} members
+                  </p>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() =>
+                      setVisibleState({
+                        walletId,
+                        count: visibleCount + MEMBERS_PAGE_SIZE,
+                      })
+                    }
+                  >
+                    Show{" "}
+                    {formatCount(
+                      Math.min(
+                        MEMBERS_PAGE_SIZE,
+                        members.length - visibleCount,
+                      ),
+                    )}{" "}
+                    more{" "}
+                    {Math.min(
+                      MEMBERS_PAGE_SIZE,
+                      members.length - visibleCount,
+                    ) === 1
+                      ? "member"
+                      : "members"}{" "}
+                    ({formatCount(members.length - visibleCount)} remaining)
+                  </Button>
+                </div>
+              )}
             </div>
           )}
           {formerMembersQuery.data && formerMembersQuery.data.length > 0 && (
