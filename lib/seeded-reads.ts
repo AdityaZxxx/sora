@@ -1,19 +1,31 @@
+import type { DevDataMode } from "@/lib/dev-data-mode";
 import type { Period, Timeframe } from "@/lib/types";
 import type { DehydratedState, QueryKey } from "@tanstack/react-query";
 
+import { listApiTokens } from "@/lib/api-token";
 import { getMemberBalances, getSimplifiedTransfers } from "@/lib/balances";
-import { getBudgetsWithProgress, getSharedSpending } from "@/lib/budgets";
-import { CACHE_RESOURCE, memberWalletsTag, walletTag } from "@/lib/cache";
+import {
+  getBudgetsWithProgress,
+  getSafeToSpend,
+  getSharedSpending,
+} from "@/lib/budgets";
+import {
+  CACHE_RESOURCE,
+  memberWalletsTag,
+  userApiTokensTag,
+  walletTag,
+} from "@/lib/cache";
 import { getCategories } from "@/lib/categories";
 import { TRANSACTION_HISTORY_INITIAL_PAGE_SIZE } from "@/lib/constants";
 import { resolveDateRange, utcDateValue } from "@/lib/dates";
+import { applyFixture } from "@/lib/dev-fixtures";
 import { DomainError } from "@/lib/errors";
 import { getGoalsWithProgress } from "@/lib/goals";
 import { getHistoryData } from "@/lib/history";
 import { seedQuery, seededHydrationState } from "@/lib/hydration";
 import { getMonthlyRollup } from "@/lib/insights";
 import { listInviteLinks } from "@/lib/invites";
-import { listMembers } from "@/lib/members";
+import { listFormerMembers, listMembers } from "@/lib/members";
 import { listNotifications } from "@/lib/notifications";
 import { queryKeys } from "@/lib/query-keys";
 import { listRecurringItems } from "@/lib/recurring";
@@ -22,13 +34,14 @@ import {
   getCategoriesStats,
   getTransactionsHistory,
 } from "@/lib/transactions";
-import { cachedWalletsForMember } from "@/lib/wallet";
+import { cachedWalletsForMember, listWalletRoles } from "@/lib/wallet";
 
 export type SeedContext = {
   walletId: string;
   userId: string;
   historyView: { timeframe: Timeframe; period: Period };
   dateRange: { from: Date; to: Date };
+  dataMode: DevDataMode;
 };
 
 type SeededRead<Data> = {
@@ -41,53 +54,108 @@ type SeededRead<Data> = {
 
 const dashboardReads = {
   insights: {
-    read: (ctx) => getMonthlyRollup(ctx.walletId),
+    read: async (ctx) =>
+      applyFixture(
+        "insights",
+        await getMonthlyRollup(ctx.walletId),
+        ctx.dataMode,
+      ),
     queryKey: (ctx) => queryKeys.insights(ctx.walletId),
     tags: (ctx) => [walletTag(ctx.walletId, CACHE_RESOURCE.insights)],
     blocking: true,
   },
   budgets: {
-    read: (ctx) => getBudgetsWithProgress(ctx.walletId),
+    read: async (ctx) =>
+      applyFixture(
+        "budgets",
+        await getBudgetsWithProgress(ctx.walletId),
+        ctx.dataMode,
+      ),
     queryKey: (ctx) => queryKeys.budgets(ctx.walletId),
     tags: (ctx) => [walletTag(ctx.walletId, CACHE_RESOURCE.budgets)],
     blocking: true,
   },
+  safeToSpend: {
+    read: async (ctx) =>
+      applyFixture(
+        "safeToSpend",
+        await getSafeToSpend(ctx.walletId),
+        ctx.dataMode,
+      ),
+    queryKey: (ctx) => queryKeys.safeToSpend(ctx.walletId),
+    tags: (ctx) => [walletTag(ctx.walletId, CACHE_RESOURCE.budgets)],
+    blocking: true,
+  },
   recurringItems: {
-    read: (ctx) => listRecurringItems(ctx.walletId),
+    read: async (ctx) =>
+      applyFixture(
+        "recurringItems",
+        await listRecurringItems(ctx.walletId),
+        ctx.dataMode,
+      ),
     queryKey: (ctx) => queryKeys.recurringItems(ctx.walletId),
     tags: (ctx) => [walletTag(ctx.walletId, CACHE_RESOURCE.recurring)],
     blocking: true,
   },
   sharedSpending: {
-    read: (ctx) => getSharedSpending(ctx.walletId),
+    read: async (ctx) =>
+      applyFixture(
+        "sharedSpending",
+        await getSharedSpending(ctx.walletId),
+        ctx.dataMode,
+      ),
     queryKey: (ctx) => queryKeys.sharedSpending(ctx.walletId),
     tags: (ctx) => [walletTag(ctx.walletId, CACHE_RESOURCE.budgets)],
     blocking: true,
   },
   balances: {
-    read: (ctx) => getMemberBalances(ctx.walletId, ctx.userId),
+    read: async (ctx) =>
+      applyFixture(
+        "balances",
+        await getMemberBalances(ctx.walletId, ctx.userId),
+        ctx.dataMode,
+      ),
     queryKey: (ctx) => queryKeys.balances(ctx.walletId),
     tags: (ctx) => [walletTag(ctx.walletId, CACHE_RESOURCE.balances)],
     blocking: true,
   },
   simplifiedDebts: {
-    read: (ctx) => getSimplifiedTransfers(ctx.walletId),
+    read: async (ctx) =>
+      applyFixture(
+        "simplifiedDebts",
+        await getSimplifiedTransfers(ctx.walletId),
+        ctx.dataMode,
+      ),
     queryKey: (ctx) => queryKeys.simplifiedDebts(ctx.walletId),
     tags: (ctx) => [walletTag(ctx.walletId, CACHE_RESOURCE.balances)],
     blocking: true,
   },
   goals: {
-    read: (ctx) => getGoalsWithProgress(ctx.walletId),
+    read: async (ctx) =>
+      applyFixture(
+        "goals",
+        await getGoalsWithProgress(ctx.walletId),
+        ctx.dataMode,
+      ),
     queryKey: (ctx) => queryKeys.goals(ctx.walletId),
     tags: (ctx) => [walletTag(ctx.walletId, CACHE_RESOURCE.goals)],
     blocking: true,
   },
   historyData: {
-    read: (ctx) =>
-      getHistoryData(
-        ctx.walletId,
-        ctx.historyView.timeframe,
-        ctx.historyView.period,
+    read: async (ctx) =>
+      applyFixture(
+        "historyData",
+        await getHistoryData(
+          ctx.walletId,
+          ctx.historyView.timeframe,
+          ctx.historyView.period,
+        ),
+        ctx.dataMode,
+        {
+          timeframe: ctx.historyView.timeframe,
+          year: ctx.historyView.period.year,
+          month: ctx.historyView.period.month,
+        },
       ),
     queryKey: (ctx) =>
       queryKeys.overview.history(
@@ -102,8 +170,16 @@ const dashboardReads = {
 
 const overviewReads = {
   overviewStats: {
-    read: (ctx) =>
-      getBalanceStats(ctx.walletId, ctx.dateRange.from, ctx.dateRange.to),
+    read: async (ctx) =>
+      applyFixture(
+        "overviewStats",
+        await getBalanceStats(
+          ctx.walletId,
+          ctx.dateRange.from,
+          ctx.dateRange.to,
+        ),
+        ctx.dataMode,
+      ),
     queryKey: (ctx) =>
       queryKeys.overview.stats(
         ctx.walletId,
@@ -114,8 +190,16 @@ const overviewReads = {
     blocking: false,
   },
   overviewCategories: {
-    read: (ctx) =>
-      getCategoriesStats(ctx.walletId, ctx.dateRange.from, ctx.dateRange.to),
+    read: async (ctx) =>
+      applyFixture(
+        "overviewCategories",
+        await getCategoriesStats(
+          ctx.walletId,
+          ctx.dateRange.from,
+          ctx.dateRange.to,
+        ),
+        ctx.dataMode,
+      ),
     queryKey: (ctx) =>
       queryKeys.overview.categories(
         ctx.walletId,
@@ -129,7 +213,12 @@ const overviewReads = {
 
 const shellReads = {
   wallets: {
-    read: (ctx) => cachedWalletsForMember(ctx.userId, ctx.walletId),
+    read: async (ctx) =>
+      applyFixture(
+        "wallets",
+        await cachedWalletsForMember(ctx.userId, ctx.walletId),
+        ctx.dataMode,
+      ),
     queryKey: () => queryKeys.wallets,
     tags: (ctx) => [
       memberWalletsTag(ctx.userId),
@@ -138,13 +227,23 @@ const shellReads = {
     blocking: false,
   },
   notifications: {
-    read: (ctx) => listNotifications(ctx.walletId, ctx.userId),
+    read: async (ctx) =>
+      applyFixture(
+        "notifications",
+        await listNotifications(ctx.walletId, ctx.userId),
+        ctx.dataMode,
+      ),
     queryKey: (ctx) => queryKeys.notifications(ctx.walletId),
     tags: (ctx) => [walletTag(ctx.walletId, CACHE_RESOURCE.notifications)],
     blocking: false,
   },
   walletMembers: {
-    read: (ctx) => listMembers(ctx.walletId),
+    read: async (ctx) =>
+      applyFixture(
+        "walletMembers",
+        await listMembers(ctx.walletId),
+        ctx.dataMode,
+      ),
     queryKey: (ctx) => queryKeys.walletMembers(ctx.walletId),
     tags: (ctx) => [walletTag(ctx.walletId, CACHE_RESOURCE.members)],
     blocking: false,
@@ -153,44 +252,101 @@ const shellReads = {
 
 const manageReads = {
   incomeCategories: {
-    read: (ctx) => getCategories(ctx.walletId, "income"),
+    read: async (ctx) =>
+      applyFixture(
+        "incomeCategories",
+        await getCategories(ctx.walletId, "income"),
+        ctx.dataMode,
+      ),
     queryKey: (ctx) => queryKeys.categories(ctx.walletId, "income"),
     tags: (ctx) => [walletTag(ctx.walletId, CACHE_RESOURCE.categories)],
     blocking: false,
   },
   expenseCategories: {
-    read: (ctx) => getCategories(ctx.walletId, "expense"),
+    read: async (ctx) =>
+      applyFixture(
+        "expenseCategories",
+        await getCategories(ctx.walletId, "expense"),
+        ctx.dataMode,
+      ),
     queryKey: (ctx) => queryKeys.categories(ctx.walletId, "expense"),
     tags: (ctx) => [walletTag(ctx.walletId, CACHE_RESOURCE.categories)],
     blocking: false,
   },
   manageBudgets: {
-    read: (ctx) => getBudgetsWithProgress(ctx.walletId),
+    read: async (ctx) =>
+      applyFixture(
+        "budgets",
+        await getBudgetsWithProgress(ctx.walletId),
+        ctx.dataMode,
+      ),
     queryKey: (ctx) => queryKeys.budgets(ctx.walletId),
     tags: (ctx) => [walletTag(ctx.walletId, CACHE_RESOURCE.budgets)],
     blocking: false,
   },
   inviteLinks: {
-    read: (ctx) => listInviteLinks(ctx.walletId),
+    read: async (ctx) =>
+      applyFixture(
+        "inviteLinks",
+        await listInviteLinks(ctx.walletId),
+        ctx.dataMode,
+      ),
     queryKey: (ctx) => queryKeys.inviteLinks(ctx.walletId),
     tags: (ctx) => [walletTag(ctx.walletId, CACHE_RESOURCE.invites)],
+    blocking: false,
+  },
+  formerMembers: {
+    read: async (ctx) =>
+      applyFixture(
+        "formerMembers",
+        await listFormerMembers(ctx.walletId),
+        ctx.dataMode,
+      ),
+    queryKey: (ctx) => queryKeys.formerMembers(ctx.walletId),
+    tags: (ctx) => [walletTag(ctx.walletId, CACHE_RESOURCE.members)],
+    blocking: false,
+  },
+} as const satisfies Record<string, SeededRead<unknown>>;
+
+const accountReads = {
+  walletRoles: {
+    read: async (ctx) =>
+      applyFixture(
+        "walletRoles",
+        await listWalletRoles(ctx.userId),
+        ctx.dataMode,
+      ),
+    queryKey: () => queryKeys.walletRoles,
+    tags: (ctx) => [memberWalletsTag(ctx.userId)],
+    blocking: false,
+  },
+  apiTokens: {
+    read: async (ctx) =>
+      applyFixture("apiTokens", await listApiTokens(ctx.userId), ctx.dataMode),
+    queryKey: () => queryKeys.apiTokens,
+    tags: (ctx) => [userApiTokensTag(ctx.userId)],
     blocking: false,
   },
 } as const satisfies Record<string, SeededRead<unknown>>;
 
 const transactionsReads = {
   transactionsHistory: {
-    read: async (ctx) => ({
-      pages: [
-        await getTransactionsHistory(
-          ctx.walletId,
-          ctx.dateRange.from,
-          ctx.dateRange.to,
-          { limit: TRANSACTION_HISTORY_INITIAL_PAGE_SIZE },
-        ),
-      ],
-      pageParams: [null],
-    }),
+    read: async (ctx) =>
+      applyFixture(
+        "transactionsHistorySeeded",
+        {
+          pages: [
+            await getTransactionsHistory(
+              ctx.walletId,
+              ctx.dateRange.from,
+              ctx.dateRange.to,
+              { limit: TRANSACTION_HISTORY_INITIAL_PAGE_SIZE },
+            ),
+          ],
+          pageParams: [null],
+        },
+        ctx.dataMode,
+      ),
     queryKey: (ctx) =>
       queryKeys.transactions.history(
         ctx.walletId,
@@ -209,6 +365,7 @@ export const seededReads = {
   ...overviewReads,
   ...shellReads,
   ...manageReads,
+  ...accountReads,
   ...transactionsReads,
 };
 
@@ -234,11 +391,13 @@ export function seedContextFor(
   walletId: string,
   userId: string,
   dateRange: { from: Date; to: Date } = resolveDateRange(),
+  dataMode: DevDataMode = "demo",
 ): SeedContext {
   return {
     walletId,
     userId,
     dateRange,
+    dataMode,
     historyView: {
       timeframe: "month",
       period: {

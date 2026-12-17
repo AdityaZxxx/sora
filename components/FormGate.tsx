@@ -2,6 +2,8 @@
 
 import type { ReactNode } from "react";
 
+import { cn } from "@/lib/utils";
+
 type Props = {
   hydrated: boolean;
   action: (formData: FormData) => void | Promise<void>;
@@ -20,11 +22,11 @@ export function FormGate({
   return (
     <>
       {!hydrated ? (
-        <form action={action} className={className}>
+        <form action={action} className={cn("form-gate-plain", className)}>
           {plain}
         </form>
       ) : null}
-      <div className={hydrated ? undefined : "hidden"}>{children}</div>
+      <div className="form-gate-dialog">{children}</div>
     </>
   );
 }

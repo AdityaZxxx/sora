@@ -6,6 +6,7 @@ import type { QueryClient, QueryKey } from "@tanstack/react-query";
 import { moneyText, toMoney } from "@/lib/money";
 
 export const queryKeys = {
+  walletRoles: ["walletRoles"] satisfies QueryKey,
   apiTokens: ["apiTokens"] satisfies QueryKey,
   balances: (walletId: string): QueryKey => ["balances", walletId],
   settlements: (walletId: string): QueryKey => ["settlements", walletId],
@@ -47,6 +48,21 @@ export const queryKeys = {
   recurringItems: (walletId: string): QueryKey => ["recurringItems", walletId],
   sharedSpending: (walletId: string): QueryKey => ["shared-spending", walletId],
   safeToSpend: (walletId: string): QueryKey => ["safe-to-spend", walletId],
+  offlineSnapshot: {
+    balances: (walletId: string): QueryKey => [
+      "balances",
+      "offline-snapshot",
+      walletId,
+    ],
+    stats: (walletId: string, from: Date, to: Date): QueryKey => [
+      "overview",
+      "stats",
+      "offline-snapshot",
+      walletId,
+      from,
+      to,
+    ],
+  },
   simplifiedDebts: (walletId: string): QueryKey => [
     "simplified-debts",
     walletId,

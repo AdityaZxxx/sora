@@ -31,7 +31,7 @@ export default function Error({
   }, [error]);
 
   return (
-    <div className="flex min-h-dvh items-center justify-center px-4 py-12">
+    <div className="flex min-h-dvh items-center justify-center py-12 px-safe">
       <Card className="w-[min(400px,calc(100vw-2rem))]">
         <CardHeader>
           <CardTitle className="text-xl">Something went wrong</CardTitle>

@@ -72,7 +72,7 @@ const InvitePage = async ({
   }
 
   return (
-    <div className="flex min-h-dvh flex-col items-center justify-center px-4 py-12">
+    <div className="flex min-h-dvh flex-col items-center justify-center py-12 px-safe">
       <Logo />
       <JoinWalletCard
         token={token}
@@ -87,7 +87,7 @@ export default InvitePage;
 
 const InvalidInviteLink = () => {
   return (
-    <div className="flex min-h-dvh flex-col items-center justify-center px-4 py-12">
+    <div className="flex min-h-dvh flex-col items-center justify-center py-12 px-safe">
       <Logo />
       <Card className="mt-12 w-[min(400px,calc(100vw-2rem))]">
         <CardHeader>

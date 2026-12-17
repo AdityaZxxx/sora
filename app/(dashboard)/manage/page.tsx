@@ -3,6 +3,7 @@ import { type Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
+import { devDataModeFromHeaders, fixtureWalletName } from "@/lib/dev-fixtures";
 import {
   hydrationStateFor,
   seedContextFor,
@@ -40,29 +41,53 @@ const SeededManage = async () => {
     notFound();
   }
 
-  const ctx = seedContextFor(result.wallet.id, result.session.user.id);
-  const [incomeCategories, expenseCategories, budgets, inviteLinks] =
-    await Promise.all([
-      seededReads.incomeCategories.read(ctx),
-      seededReads.expenseCategories.read(ctx),
-      seededReads.manageBudgets.read(ctx),
-      seededReads.inviteLinks.read(ctx),
-    ]);
+  const ctx = seedContextFor(
+    result.wallet.id,
+    result.session.user.id,
+    undefined,
+    await devDataModeFromHeaders(),
+  );
+  const dataMode = ctx.dataMode;
+  const [
+    incomeCategories,
+    expenseCategories,
+    budgets,
+    inviteLinks,
+    formerMembers,
+  ] = await Promise.all([
+    seededReads.incomeCategories.read(ctx),
+    seededReads.expenseCategories.read(ctx),
+    seededReads.manageBudgets.read(ctx),
+    seededReads.inviteLinks.read(ctx),
+    seededReads.formerMembers.read(ctx),
+  ]);
 
   const state = await hydrationStateFor(
-    ["incomeCategories", "expenseCategories", "manageBudgets", "inviteLinks"],
+    [
+      "incomeCategories",
+      "expenseCategories",
+      "manageBudgets",
+      "inviteLinks",
+      "formerMembers",
+    ],
     ctx,
     {
       incomeCategories,
       expenseCategories,
       manageBudgets: budgets,
       inviteLinks,
+      formerMembers,
     },
   );
 
   return (
     <HydrationBoundary state={state}>
-      <ManagePageClient wallet={result.wallet} />
+      <ManagePageClient
+        wallet={{
+          ...result.wallet,
+          name: fixtureWalletName(dataMode, result.wallet.name),
+        }}
+      />
     </HydrationBoundary>
   );
 };

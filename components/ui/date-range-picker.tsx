@@ -312,7 +312,7 @@ export const DateRangePicker: FC<DateRangePickerProps> & {
           <SheetContent
             side="bottom"
             showCloseButton={false}
-            className="px-4 pb-4"
+            className="px-safe pb-[max(1rem,env(safe-area-inset-bottom,0px))]"
           >
             <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-border" />
             <SheetHeader className="p-0 pb-2 text-left">

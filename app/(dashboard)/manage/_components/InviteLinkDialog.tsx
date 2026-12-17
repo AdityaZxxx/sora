@@ -8,6 +8,7 @@ import dynamic from "next/dynamic";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { PendingContent } from "@/components/PendingContent";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -254,25 +255,40 @@ const InviteLinkDialog = ({ trigger }: Props) => {
           </div>
         )}
 
-        <DialogFooter>
-          <DialogClose render={<Button type="button" variant="outline" />}>
+        <DialogFooter className="flex-col-reverse items-stretch sm:flex-row sm:items-center">
+          <DialogClose
+            render={
+              <Button
+                type="button"
+                variant="outline"
+                className="w-full sm:w-auto"
+              />
+            }
+          >
             Cancel
           </DialogClose>
           <Button
             onClick={() => rotateMutation.mutate()}
             disabled={rotateMutation.isPending || inviteLinks.length === 0}
             variant="outline"
-            className="gap-2"
+            aria-busy={rotateMutation.isPending}
+            className="w-full sm:w-auto"
           >
-            {rotateMutation.isPending ? (
-              <Loader2 className="animate-spin motion-reduce:animate-none" />
-            ) : null}
-            Rotate link
+            <PendingContent
+              pending={rotateMutation.isPending}
+              idle="Rotate link"
+              busy={
+                <Loader2
+                  className="animate-spin motion-reduce:animate-none"
+                  aria-hidden="true"
+                />
+              }
+            />
           </Button>
           <Button
             onClick={() => createMutation.mutate()}
             disabled={createMutation.isPending}
-            className="gap-2"
+            className="w-full gap-2 sm:w-auto"
           >
             {createMutation.isPending ? (
               <Loader2 className="animate-spin motion-reduce:animate-none" />

@@ -2,6 +2,12 @@ import type { z } from "zod";
 
 import { format } from "date-fns";
 
+import {
+  DEV_DATA_PARAM,
+  isDevEnvironment,
+  parseDevDataMode,
+} from "@/lib/dev-data-mode";
+
 type JsonValue =
   | string
   | number
@@ -57,12 +63,26 @@ function reviveDates(value: JsonValue): ReadValue {
   return value;
 }
 
+function devFetchParams(): Record<string, QueryParam> | null {
+  if (!isDevEnvironment() || typeof window === "undefined") return null;
+  const mode = parseDevDataMode(
+    new URLSearchParams(window.location.search).get(DEV_DATA_PARAM),
+  );
+  return mode === "demo" ? null : { [DEV_DATA_PARAM]: mode };
+}
+
 export async function fetchReadJson<T>(
   path: string,
   errorMessage: string,
   options?: ReadOptions<T>,
 ): Promise<T> {
-  const response = await fetch(withParams(path, options?.params));
+  const devParams = devFetchParams();
+  const response = await fetch(
+    withParams(
+      path,
+      devParams ? { ...options?.params, ...devParams } : options?.params,
+    ),
+  );
   if (!response.ok) {
     throw new Error(errorMessage);
   }

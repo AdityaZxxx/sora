@@ -61,7 +61,7 @@ function DialogContent({
       <DialogPrimitive.Popup
         data-slot="dialog-content"
         className={cn(
-          "fixed top-1/2 left-1/2 z-50 max-h-[calc(100dvh-2rem)] w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 rounded-xl bg-popover text-sm text-popover-foreground ring-1 ring-foreground/10 ease-out outline-none data-closed:animate-out data-closed:duration-100 data-closed:fade-out-0 data-closed:fill-mode-forwards data-closed:zoom-out-95 data-open:animate-in data-open:duration-150 data-open:fade-in-0 data-open:zoom-in-95 sm:max-w-md",
+          "fixed top-1/2 left-1/2 z-50 max-h-dialog w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 rounded-xl bg-popover text-sm text-popover-foreground ring-1 ring-foreground/10 ease-out outline-none data-closed:animate-out data-closed:duration-100 data-closed:fade-out-0 data-closed:fill-mode-forwards data-closed:zoom-out-95 data-open:animate-in data-open:duration-150 data-open:fade-in-0 data-open:zoom-in-95 sm:max-w-md",
           className,
         )}
         {...props}
@@ -69,7 +69,7 @@ function DialogContent({
         <ScrollArea
           className="rounded-[inherit]"
           viewportClassName={cn(
-            "grid max-h-[calc(100dvh-2rem)] gap-6 overscroll-contain p-6 *:min-w-0",
+            "grid max-h-dialog gap-6 overscroll-contain p-6 *:min-w-0",
             viewportClassName,
           )}
         >
@@ -123,7 +123,7 @@ function DialogFooter({
   return (
     <div
       data-slot="dialog-footer"
-      className={cn("flex flex-row justify-end gap-2", className)}
+      className={cn("flex flex-row flex-wrap justify-end gap-2", className)}
       {...props}
     >
       {children}

@@ -15,6 +15,8 @@ import {
 import { toast } from "sonner";
 
 import { FormActionErrors } from "@/components/FormActionErrors";
+import { PendingContent } from "@/components/PendingContent";
+import { useSession } from "@/components/providers/SessionProvider";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -24,7 +26,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { useSession } from "@/lib/auth-client";
 import {
   initialFormActionState,
   type FormActionState,
@@ -152,8 +153,13 @@ export default function AvatarCropDialog({ source, onClose }: Props) {
           <Button
             onClick={() => void save()}
             disabled={!completedCrop || isPending}
+            aria-busy={isPending}
           >
-            {isPending ? "Saving" : "Save avatar"}
+            <PendingContent
+              pending={isPending}
+              idle="Save avatar"
+              busy="Saving"
+            />
           </Button>
         </DialogFooter>
       </DialogContent>

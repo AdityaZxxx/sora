@@ -2,8 +2,8 @@ import type { listFormerMembers, listMembers } from "@/lib/members";
 
 import { useQuery } from "@tanstack/react-query";
 
+import { useSession } from "@/components/providers/SessionProvider";
 import { useActiveWallet } from "@/hooks/use-wallets";
-import { useSession } from "@/lib/auth-client";
 import { POLL_INTERVAL, QUERY_STALE_TIME } from "@/lib/constants";
 import { fetchReadJson } from "@/lib/fetch-json";
 import { queryKeys } from "@/lib/query-keys";
@@ -25,7 +25,7 @@ export function useMembers() {
         "/api/members",
         "Unable to load the members. Refresh the page and try again.",
       ),
-    staleTime: POLL_INTERVAL,
+    staleTime: QUERY_STALE_TIME,
     refetchInterval: POLL_INTERVAL,
     refetchOnWindowFocus: true,
   });

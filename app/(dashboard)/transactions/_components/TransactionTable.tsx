@@ -6,7 +6,7 @@ import type {
   SortingState,
 } from "@tanstack/react-table";
 
-import { useInfiniteQuery } from "@tanstack/react-query";
+import { keepPreviousData, useInfiniteQuery } from "@tanstack/react-query";
 import {
   createColumnHelper,
   flexRender,
@@ -32,6 +32,7 @@ import {
   appTableFeatures,
   type AppTableFeatures,
 } from "@/components/datatable/table-features";
+import { useSession } from "@/components/providers/SessionProvider";
 import SkeletonWrapper from "@/components/SkeletonWrapper";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -66,7 +67,6 @@ import {
 } from "@/components/ui/tooltip";
 import { useCallerRole } from "@/hooks/use-members";
 import { useActiveWallet } from "@/hooks/use-wallets";
-import { useSession } from "@/lib/auth-client";
 import {
   QUERY_STALE_TIME,
   TRANSACTION_HISTORY_INITIAL_PAGE_SIZE,
@@ -98,6 +98,15 @@ interface Props {
 
 const emptyData: TransactionHistoryRow[] = [];
 const PAGE_SIZE_OPTIONS = [10, 20, 50];
+const COLUMN_WIDTHS: Record<string, number> = {
+  category: 170,
+  description: 210,
+  addedBy: 140,
+  date: 124,
+  type: 92,
+  amount: 130,
+  actions: 56,
+};
 
 async function fetchHistoryPage(
   from: string,
@@ -162,7 +171,7 @@ const buildColumns = (formatAmount: (value: number) => string) =>
               <button
                 type="button"
                 aria-label={row.original.description}
-                className="block max-w-[200px] truncate border-0 p-0 text-left capitalize md:max-w-none"
+                className="block max-w-[200px] truncate border-0 p-0 text-left capitalize select-text md:max-w-[240px] xl:max-w-[360px]"
               />
             }
           >
@@ -252,6 +261,7 @@ const TransactionTable = ({ from, to, currency }: Props) => {
     pageIndex: 0,
     pageSize: TRANSACTION_HISTORY_INITIAL_PAGE_SIZE,
   });
+  const pageRequestRef = useRef(0);
   const formatAmount = getFormatterForCurrency(currency).format;
   const columns = buildColumns(formatAmount);
 
@@ -266,6 +276,7 @@ const TransactionTable = ({ from, to, currency }: Props) => {
       fetchHistoryPage(from, to, pageParam ?? null, pagination.pageSize),
     initialPageParam: null as string | null,
     getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
+    placeholderData: keepPreviousData,
     staleTime: QUERY_STALE_TIME,
     refetchOnWindowFocus: true,
   });
@@ -277,18 +288,37 @@ const TransactionTable = ({ from, to, currency }: Props) => {
   const handlePaginationChange: OnChangeFn<PaginationState> = (updater) => {
     const next = typeof updater === "function" ? updater(pagination) : updater;
     if (next.pageSize !== pagination.pageSize) {
+      pageRequestRef.current += 1;
       setPagination({ pageIndex: 0, pageSize: next.pageSize });
       return;
     }
 
-    setPagination(next);
-    if (
-      next.pageIndex >= loadedPages &&
-      history.hasNextPage &&
-      !history.isFetchingNextPage
-    ) {
-      void history.fetchNextPage();
+    const pageLoaded = next.pageIndex < loadedPages;
+    if (!pageLoaded) {
+      if (
+        !history.hasNextPage ||
+        history.isFetchingNextPage ||
+        next.pageIndex !== loadedPages
+      ) {
+        return;
+      }
+      pageRequestRef.current += 1;
+      const requestId = pageRequestRef.current;
+      void (async () => {
+        const result = await history.fetchNextPage();
+        if (requestId !== pageRequestRef.current) return;
+        if (
+          result.isSuccess &&
+          next.pageIndex < (result.data?.pages.length ?? 0)
+        ) {
+          setPagination(next);
+        }
+      })();
+      return;
     }
+
+    pageRequestRef.current += 1;
+    setPagination(next);
   };
 
   const table = useTable({
@@ -304,6 +334,9 @@ const TransactionTable = ({ from, to, currency }: Props) => {
   });
 
   const totalRows = table.getFilteredRowModel().rows.length;
+  const visibleTransactions = table
+    .getRowModel()
+    .rows.map((row) => row.original);
 
   const csvData = getCsvData(rows, formatAmount, currency);
 
@@ -385,73 +418,6 @@ const TransactionTable = ({ from, to, currency }: Props) => {
       </div>
 
       <SkeletonWrapper isLoading={history.isLoading}>
-        <div className="relative rounded-lg border">
-          <Table>
-            <TableHeader className="bg-muted/50">
-              {table.getHeaderGroups().map((headerGroup) => (
-                <TableRow key={headerGroup.id}>
-                  {headerGroup.headers.map((header) => (
-                    <TableHead key={header.id}>
-                      {header.isPlaceholder
-                        ? null
-                        : flexRender(
-                            header.column.columnDef.header,
-                            header.getContext(),
-                          )}
-                    </TableHead>
-                  ))}
-                </TableRow>
-              ))}
-            </TableHeader>
-            <TableBody>
-              {table.getRowModel().rows?.length ? (
-                table.getRowModel().rows.map((row) => (
-                  <TableRow key={row.id}>
-                    {row.getVisibleCells().map((cell) => (
-                      <TableCell key={cell.id}>
-                        {flexRender(
-                          cell.column.columnDef.cell,
-                          cell.getContext(),
-                        )}
-                      </TableCell>
-                    ))}
-                  </TableRow>
-                ))
-              ) : (
-                <TableRow>
-                  <TableCell
-                    colSpan={columns.length}
-                    className="h-24 text-center"
-                  >
-                    {history.isError ? (
-                      <div className="flex flex-col items-center gap-2">
-                        <p className="text-destructive">
-                          Unable to load transactions. Check your connection and
-                          try again.
-                        </p>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => history.refetch()}
-                        >
-                          Retry
-                        </Button>
-                      </div>
-                    ) : (
-                      <div className="flex flex-col items-center gap-1">
-                        <p className="font-medium">Nothing in this range</p>
-                        <p className="text-sm text-muted-foreground">
-                          Try a different date range, or clear the filters to
-                          see everything.
-                        </p>
-                      </div>
-                    )}
-                  </TableCell>
-                </TableRow>
-              )}
-            </TableBody>
-          </Table>
-        </div>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <Select
@@ -466,20 +432,26 @@ const TransactionTable = ({ from, to, currency }: Props) => {
                 ]),
               )}
             >
-              <SelectTrigger aria-label="Rows per page" className="h-10 sm:h-9">
+              <SelectTrigger
+                aria-label="Rows per page"
+                className="h-10 tabular-nums sm:h-9"
+              >
                 <SelectValue />
               </SelectTrigger>
               <SelectContent className="w-(--anchor-width) min-w-0">
                 {PAGE_SIZE_OPTIONS.map((size) => (
-                  <SelectItem key={size} value={String(size)}>
+                  <SelectItem
+                    key={size}
+                    value={String(size)}
+                    className="tabular-nums"
+                  >
                     {size} / page
                   </SelectItem>
                 ))}
               </SelectContent>
             </Select>
             <p className="text-sm whitespace-nowrap text-muted-foreground tabular-nums">
-              Page {pagination.pageIndex + 1} of{" "}
-              {history.hasNextPage ? `${loadedPages}+` : pageCount}
+              Page {pagination.pageIndex + 1} of {pageCount}
               <span className="hidden sm:inline">
                 : {totalRows} {totalRows === 1 ? "row" : "rows"}
               </span>
@@ -524,12 +496,187 @@ const TransactionTable = ({ from, to, currency }: Props) => {
             </PageButton>
           </div>
         </div>
+        <div className="relative rounded-lg border">
+          <div className="lg:hidden">
+            <MobileTransactionList
+              transactions={visibleTransactions}
+              isError={history.isError}
+              onRetry={() => {
+                void history.refetch();
+              }}
+              formatAmount={formatAmount}
+            />
+          </div>
+          <div className="hidden lg:block">
+            <Table className="min-w-[960px] table-fixed">
+              <colgroup>
+                {table.getVisibleLeafColumns().map((column) => (
+                  <col
+                    key={column.id}
+                    style={{ width: COLUMN_WIDTHS[column.id] }}
+                  />
+                ))}
+              </colgroup>
+              <TableHeader className="bg-muted/50">
+                {table.getHeaderGroups().map((headerGroup) => (
+                  <TableRow key={headerGroup.id}>
+                    {headerGroup.headers.map((header) => (
+                      <TableHead key={header.id}>
+                        {header.isPlaceholder
+                          ? null
+                          : flexRender(
+                              header.column.columnDef.header,
+                              header.getContext(),
+                            )}
+                      </TableHead>
+                    ))}
+                  </TableRow>
+                ))}
+              </TableHeader>
+              <TableBody>
+                {table.getRowModel().rows?.length ? (
+                  table.getRowModel().rows.map((row) => (
+                    <TableRow key={row.id}>
+                      {row.getVisibleCells().map((cell) => (
+                        <TableCell key={cell.id}>
+                          {flexRender(
+                            cell.column.columnDef.cell,
+                            cell.getContext(),
+                          )}
+                        </TableCell>
+                      ))}
+                    </TableRow>
+                  ))
+                ) : (
+                  <TableRow>
+                    <TableCell
+                      colSpan={columns.length}
+                      className="h-24 text-center"
+                    >
+                      <TransactionListStatus
+                        isError={history.isError}
+                        onRetry={() => {
+                          void history.refetch();
+                        }}
+                      />
+                    </TableCell>
+                  </TableRow>
+                )}
+              </TableBody>
+            </Table>
+          </div>
+        </div>
       </SkeletonWrapper>
     </div>
   );
 };
 
 export default TransactionTable;
+
+function TransactionListStatus({
+  isError,
+  onRetry,
+}: {
+  isError: boolean;
+  onRetry: () => void;
+}) {
+  if (isError) {
+    return (
+      <div className="flex flex-col items-center gap-2">
+        <p className="max-w-sm text-destructive">
+          Unable to load transactions. Check your connection and try again.
+        </p>
+        <Button variant="outline" size="sm" onClick={onRetry}>
+          Retry
+        </Button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex flex-col items-center gap-1">
+      <p className="font-medium">Nothing in this range</p>
+      <p className="text-sm text-muted-foreground">
+        Try a different date range, or clear the filters to see everything.
+      </p>
+    </div>
+  );
+}
+
+function MobileTransactionList({
+  transactions,
+  isError,
+  onRetry,
+  formatAmount,
+}: {
+  transactions: TransactionHistoryRow[];
+  isError: boolean;
+  onRetry: () => void;
+  formatAmount: (value: number) => string;
+}) {
+  if (isError) {
+    return (
+      <div className="px-4 py-10 text-center">
+        <TransactionListStatus isError onRetry={onRetry} />
+      </div>
+    );
+  }
+
+  if (transactions.length === 0) {
+    return (
+      <div className="px-4 py-10 text-center">
+        <TransactionListStatus isError={false} onRetry={onRetry} />
+      </div>
+    );
+  }
+
+  return (
+    <ul className="divide-y">
+      {transactions.map((transaction) => (
+        <li key={transaction.id} className="flex items-start gap-3 px-4 py-3">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-muted">
+            <CategoryIcon
+              icon={transaction.categoryIcon}
+              iconKind={transaction.categoryIconKind}
+              iconColor={transaction.categoryIconColor}
+              className="size-4 text-base"
+            />
+          </span>
+          <div className="min-w-0 flex-1">
+            <div className="flex items-start justify-between gap-3">
+              <p className="min-w-0 text-sm font-medium wrap-anywhere capitalize">
+                {transaction.description}
+              </p>
+              <p
+                className={cn(
+                  "shrink-0 text-sm font-medium tabular-nums",
+                  transaction.type === "income"
+                    ? "text-income-foreground"
+                    : "text-expense-foreground",
+                )}
+              >
+                {transaction.type === "expense" ? "-" : "+"}
+                {formatAmount(moneyNumber(transaction.amount))}
+              </p>
+            </div>
+            <div className="mt-1 flex items-center justify-between gap-2">
+              <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
+                <span className="min-w-0 wrap-anywhere capitalize">
+                  {transaction.category}
+                </span>
+                <span aria-hidden="true">·</span>
+                <span className="whitespace-nowrap">
+                  {formatDateForDisplay(new Date(transaction.date))}
+                </span>
+              </div>
+              <RowActions transaction={transaction} />
+            </div>
+          </div>
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 function PageButton({
   label,
@@ -570,7 +717,14 @@ function AddedByCell({ transaction }: { transaction: TransactionHistoryRow }) {
   const isSelf = session?.user.id === transaction.addedById;
   return (
     <div className="flex items-center gap-2 text-sm whitespace-nowrap text-muted-foreground">
-      <span>{isSelf ? "You" : `added by ${transaction.addedByName}`}</span>
+      <Tooltip>
+        <TooltipTrigger render={<span className="max-w-[180px] truncate" />}>
+          {isSelf ? "You" : `added by ${transaction.addedByName}`}
+        </TooltipTrigger>
+        <TooltipContent>
+          {isSelf ? "You" : `added by ${transaction.addedByName}`}
+        </TooltipContent>
+      </Tooltip>
       {transaction.addedVia === "agent" && (
         <Tooltip>
           <TooltipTrigger render={<span className="inline-flex" />}>

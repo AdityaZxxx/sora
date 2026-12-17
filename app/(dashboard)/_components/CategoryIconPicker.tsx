@@ -83,7 +83,7 @@ const listComponents: EmojiPickerListComponents = {
       {...props}
       aria-label={emoji.label}
       className={cn(
-        "flex size-9 items-center justify-center rounded-md text-xl transition-colors duration-150 ease-out outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset hover-capable:hover:bg-muted",
+        "flex size-7 items-center justify-center rounded-md text-lg transition-colors duration-150 ease-out outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset active:bg-muted min-[360px]:size-8 min-[400px]:size-9 min-[400px]:text-xl hover-capable:hover:bg-muted",
         emoji.isActive && "bg-muted",
         className,
       )}
@@ -111,7 +111,7 @@ function LucideIconButton({
       aria-pressed={selected}
       onClick={onSelect}
       className={cn(
-        "flex size-9 items-center justify-center rounded-md transition-colors duration-150 ease-out outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset hover-capable:hover:bg-muted",
+        "flex size-7 items-center justify-center rounded-md transition-colors duration-150 ease-out outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset active:bg-muted min-[360px]:size-8 min-[400px]:size-9 hover-capable:hover:bg-muted",
         selected && "bg-muted",
       )}
     >
@@ -119,7 +119,7 @@ function LucideIconButton({
         icon={icon.name}
         iconKind="lucide"
         iconColor={color}
-        className="size-5"
+        className="size-4 min-[400px]:size-5"
       />
     </button>
   );
@@ -182,7 +182,7 @@ export default function CategoryIconPicker({
             aria-selected={tab === value}
             onClick={() => setTab(value)}
             className={cn(
-              "rounded-sm px-2 py-1.5 text-sm font-medium text-muted-foreground transition-[color,background-color,box-shadow] duration-150 ease-out outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
+              "rounded-sm px-2 py-1.5 text-sm font-medium text-muted-foreground transition-[color,background-color,box-shadow] duration-150 ease-out outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset active:bg-background/70",
               tab === value && "bg-background text-foreground shadow-sm",
             )}
           >
@@ -210,10 +210,15 @@ export default function CategoryIconPicker({
               <FrimoussePicker.Search
                 placeholder="Search all emoji"
                 aria-label="Search all emoji"
-                className="h-9 w-full rounded-md border border-input bg-transparent pr-2 pl-8 text-sm transition-[color,box-shadow] outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset dark:bg-input/30"
+                inputMode="search"
+                enterKeyHint="search"
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
+                className="h-9 w-full rounded-md border border-input bg-transparent pr-2 pl-8 text-base transition-[color,box-shadow] outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset md:text-sm dark:bg-input/30"
               />
             </div>
-            <FrimoussePicker.Viewport className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto pr-1">
+            <FrimoussePicker.Viewport className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain pr-1">
               <FrimoussePicker.Loading className="flex h-full items-center justify-center text-sm text-muted-foreground">
                 Loading emoji
               </FrimoussePicker.Loading>
@@ -236,7 +241,12 @@ export default function CategoryIconPicker({
               onChange={(event) => resetScroll(event.target.value)}
               placeholder="Search icons"
               aria-label="Search icons"
-              className="h-9 w-full rounded-md border border-input bg-transparent pr-2 pl-8 text-sm transition-[color,box-shadow] outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset dark:bg-input/30"
+              inputMode="search"
+              enterKeyHint="search"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
+              className="h-9 w-full rounded-md border border-input bg-transparent pr-2 pl-8 text-base transition-[color,box-shadow] outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset md:text-sm dark:bg-input/30"
             />
           </div>
 
@@ -248,7 +258,7 @@ export default function CategoryIconPicker({
             <div
               ref={viewportRef}
               onScroll={(event) => setScrollTop(event.currentTarget.scrollTop)}
-              className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto pr-1"
+              className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain pr-1"
             >
               <div className="relative" style={{ height: totalHeight }}>
                 {visibleRows.map((row) =>
@@ -357,7 +367,7 @@ export default function CategoryIconPicker({
                         })
                       }
                       className={cn(
-                        "flex size-6 items-center justify-center rounded-full transition-shadow duration-150 ease-out outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
+                        "flex size-6 items-center justify-center rounded-full transition-[box-shadow,transform] duration-150 ease-out outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset active:scale-90",
                         selected &&
                           "ring-2 ring-ring ring-offset-2 ring-offset-popover",
                       )}

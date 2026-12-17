@@ -4,6 +4,7 @@ import { House, Loader2, Pencil } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { PendingContent } from "@/components/PendingContent";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -153,10 +154,16 @@ const WalletSection = ({ canEdit }: { canEdit: boolean }) => {
                       disabled={isPending}
                       className="gap-2"
                     >
-                      {!isPending && "Save"}
-                      {isPending && (
-                        <Loader2 className="animate-spin motion-reduce:animate-none" />
-                      )}
+                      <PendingContent
+                        pending={isPending}
+                        idle="Save"
+                        busy={
+                          <Loader2
+                            className="animate-spin motion-reduce:animate-none"
+                            aria-hidden="true"
+                          />
+                        }
+                      />
                     </Button>
                   </DialogFooter>
                 </DialogContent>

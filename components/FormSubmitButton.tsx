@@ -5,6 +5,7 @@ import type { ComponentProps, ReactNode } from "react";
 import { Loader2 } from "lucide-react";
 import { useFormStatus } from "react-dom";
 
+import { PendingContent } from "@/components/PendingContent";
 import { Button } from "@/components/ui/button";
 
 type Props = Omit<ComponentProps<typeof Button>, "children"> & {
@@ -22,14 +23,19 @@ export function FormSubmitButton({
 
   return (
     <Button type="submit" disabled={pending || disabled} {...props}>
-      {pending ? (
-        <>
-          <Loader2 className="animate-spin motion-reduce:animate-none" />
-          {pendingLabel ?? children}
-        </>
-      ) : (
-        children
-      )}
+      <PendingContent
+        pending={pending}
+        idle={children}
+        busy={
+          <>
+            <Loader2
+              className="animate-spin motion-reduce:animate-none"
+              aria-hidden="true"
+            />
+            {pendingLabel ?? children}
+          </>
+        }
+      />
     </Button>
   );
 }

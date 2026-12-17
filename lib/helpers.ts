@@ -30,6 +30,7 @@ const localeForCurrency = (currency: string) =>
 type CurrencyFormatters = {
   whole: Intl.NumberFormat;
   fractional: Intl.NumberFormat;
+  format: (value: number) => string;
 };
 
 const currencyFormatters = new Map<string, CurrencyFormatters>();
@@ -44,15 +45,19 @@ function cachedFormatters(currency: string): CurrencyFormatters {
     currency,
     maximumFractionDigits: 2,
   } satisfies Intl.NumberFormatOptions;
+  const whole = new Intl.NumberFormat(locale, {
+    ...options,
+    minimumFractionDigits: 0,
+  });
+  const fractional = new Intl.NumberFormat(locale, {
+    ...options,
+    minimumFractionDigits: 2,
+  });
   const formatters = {
-    whole: new Intl.NumberFormat(locale, {
-      ...options,
-      minimumFractionDigits: 0,
-    }),
-    fractional: new Intl.NumberFormat(locale, {
-      ...options,
-      minimumFractionDigits: 2,
-    }),
+    whole,
+    fractional,
+    format: (value: number) =>
+      (value % 1 === 0 ? whole : fractional).format(value),
   };
   currencyFormatters.set(currency, formatters);
   return formatters;
@@ -60,12 +65,7 @@ function cachedFormatters(currency: string): CurrencyFormatters {
 
 export function getFormatterForCurrency(currency: string) {
   const formatters = cachedFormatters(currency);
-  return {
-    format: (value: number) =>
-      (value % 1 === 0 ? formatters.whole : formatters.fractional).format(
-        value,
-      ),
-  };
+  return { format: formatters.format };
 }
 
 export function formatDateForDisplay(date: Date) {
@@ -75,6 +75,12 @@ export function formatDateForDisplay(date: Date) {
     month: "short",
     day: "2-digit",
   });
+}
+
+const countFormatter = new Intl.NumberFormat();
+
+export function formatCount(value: number) {
+  return countFormatter.format(value);
 }
 
 export function getNumberInputSeparators(currency: string | null | undefined) {

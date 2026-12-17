@@ -21,6 +21,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 import CategoryIcon from "@/components/CategoryIcon";
+import { PendingContent } from "@/components/PendingContent";
 import AddIconButton from "@/components/ui/add-icon-button";
 import {
   AlertDialog,
@@ -192,20 +193,16 @@ const UpcomingBills = ({ currency, canEdit, memberCount }: Props) => {
         </CardHeader>
         <CardContent>
           {items.length === 0 ? (
-            <CardContent>
-              <EmptyState
-                icon={CalendarClock}
-                hint={
-                  canEdit
-                    ? "Add your first recurring bill or paycheck to get started."
-                    : "No recurring bills have been added yet."
-                }
-              />
-            </CardContent>
+            <EmptyState
+              icon={CalendarClock}
+              hint={
+                canEdit
+                  ? "Add your first recurring bill or paycheck to get started."
+                  : "No recurring bills have been added yet."
+              }
+            />
           ) : visible.length === 0 ? (
-            <CardContent>
-              <EmptyState icon={CalendarClock} hint="Nothing due right now." />
-            </CardContent>
+            <EmptyState icon={CalendarClock} hint="Nothing due right now." />
           ) : (
             <div className="divide-y">
               {visible.map((item) => (
@@ -223,9 +220,16 @@ const UpcomingBills = ({ currency, canEdit, memberCount }: Props) => {
                       />
                     </span>
                     <span className="min-w-0">
-                      <span className="block max-w-32 truncate text-sm font-medium min-[380px]:max-w-44 sm:max-w-none">
-                        {item.name}
-                      </span>
+                      <Tooltip>
+                        <TooltipTrigger
+                          render={
+                            <span className="block max-w-32 truncate text-sm font-medium min-[380px]:max-w-44 sm:max-w-none" />
+                          }
+                        >
+                          {item.name}
+                        </TooltipTrigger>
+                        <TooltipContent>{item.name}</TooltipContent>
+                      </Tooltip>
                       <span className="block text-xs text-muted-foreground">
                         {item.paused
                           ? "Paused"
@@ -345,17 +349,23 @@ const UpcomingBills = ({ currency, canEdit, memberCount }: Props) => {
             <AlertDialogAction
               variant="destructive"
               disabled={deleteMutation.isPending}
+              aria-busy={deleteMutation.isPending}
               onClick={() => {
                 if (deleteTarget) {
                   deleteMutation.mutate({ id: deleteTarget.id });
                 }
               }}
             >
-              {deleteMutation.isPending ? (
-                <Loader2 className="animate-spin motion-reduce:animate-none" />
-              ) : (
-                "Delete bill"
-              )}
+              <PendingContent
+                pending={deleteMutation.isPending}
+                idle="Delete bill"
+                busy={
+                  <Loader2
+                    className="animate-spin motion-reduce:animate-none"
+                    aria-hidden="true"
+                  />
+                }
+              />
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

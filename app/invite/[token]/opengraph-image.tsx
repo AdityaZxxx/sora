@@ -1,6 +1,7 @@
 // oxlint-disable next/no-img-element, jsx-a11y/alt-text -- Satori renders the img into a PNG; next/image and DOM alt are not applicable here.
 import { ImageResponse } from "next/og";
 
+import { initials } from "@/lib/initials";
 import { getInviteByToken } from "@/lib/invite-context";
 import { logoSrc, ogColors, ogFonts, OG_SIZE } from "@/lib/og-assets";
 
@@ -14,16 +15,6 @@ const avatarColors = [
   { background: ogColors.expense, color: ogColors.foreground },
   { background: ogColors.lightBlue, color: ogColors.background },
 ];
-
-function initials(name: string) {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  return parts.length
-    ? parts
-        .slice(0, 2)
-        .map((part) => part[0]?.toUpperCase() ?? "")
-        .join("")
-    : "?";
-}
 
 function AvatarStack({ names }: { names: string[] }) {
   const ordered = names.toReversed();

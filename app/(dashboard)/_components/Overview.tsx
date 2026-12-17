@@ -1,3 +1,5 @@
+import type { DevDataMode } from "@/lib/dev-data-mode";
+
 import { HydrationBoundary } from "@tanstack/react-query";
 
 import {
@@ -13,6 +15,7 @@ interface Props {
   userId: string;
   currency: string | null;
   initialDateRange: { from: Date; to: Date };
+  dataMode: DevDataMode;
 }
 
 const Overview = async ({
@@ -20,8 +23,9 @@ const Overview = async ({
   userId,
   currency,
   initialDateRange,
+  dataMode,
 }: Props) => {
-  const ctx = seedContextFor(walletId, userId, initialDateRange);
+  const ctx = seedContextFor(walletId, userId, initialDateRange, dataMode);
   const [overviewStats, overviewCategories] = await Promise.all([
     seededReads.overviewStats.read(ctx),
     seededReads.overviewCategories.read(ctx),

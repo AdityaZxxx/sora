@@ -25,6 +25,7 @@ import {
   Field,
   FieldDescription,
   FieldError,
+  FieldErrorSlot,
   FieldLabel,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -153,7 +154,7 @@ const BudgetDialog = ({
               id="plain-budget-mode"
               name="mode"
               defaultValue={mode}
-              className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
+              className="h-9 w-full rounded-md border border-input bg-background px-3 text-base md:text-sm"
             >
               <option value="soft">Soft</option>
               <option value="hard">Hard</option>
@@ -196,11 +197,13 @@ const BudgetDialog = ({
               <FieldDescription className="text-xs sm:text-sm">
                 The monthly limit applies to expenses in this category
               </FieldDescription>
-              {state.fieldErrors.category ? (
-                <FieldError id="budget-category-error">
-                  {state.fieldErrors.category}
-                </FieldError>
-              ) : null}
+              <FieldErrorSlot>
+                {state.fieldErrors.category ? (
+                  <FieldError id="budget-category-error">
+                    {state.fieldErrors.category}
+                  </FieldError>
+                ) : null}
+              </FieldErrorSlot>
             </Field>
 
             <Field data-invalid={Boolean(state.fieldErrors.amount)}>
@@ -222,11 +225,13 @@ const BudgetDialog = ({
               <FieldDescription className="text-xs sm:text-sm">
                 Monthly limit for this category
               </FieldDescription>
-              {state.fieldErrors.amount ? (
-                <FieldError id="budget-amount-error">
-                  {state.fieldErrors.amount}
-                </FieldError>
-              ) : null}
+              <FieldErrorSlot>
+                {state.fieldErrors.amount ? (
+                  <FieldError id="budget-amount-error">
+                    {state.fieldErrors.amount}
+                  </FieldError>
+                ) : null}
+              </FieldErrorSlot>
             </Field>
 
             <Field>

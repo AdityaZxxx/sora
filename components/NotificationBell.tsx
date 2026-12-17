@@ -24,10 +24,13 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { useHydrated } from "@/hooks/use-hydrated";
 import { useActiveWallet } from "@/hooks/use-wallets";
 import { actionErrorMessage, unwrapAction } from "@/lib/action-client";
-import { POLL_INTERVAL, UNUSUAL_SPENDING_TYPE } from "@/lib/constants";
+import {
+  POLL_INTERVAL,
+  QUERY_STALE_TIME,
+  UNUSUAL_SPENDING_TYPE,
+} from "@/lib/constants";
 import { fetchReadJson } from "@/lib/fetch-json";
 import { queryKeys } from "@/lib/query-keys";
 import { cn } from "@/lib/utils";
@@ -36,7 +39,6 @@ const NotificationBell = () => {
   const queryClient = useQueryClient();
   const { data: wallets } = useActiveWallet();
   const walletId = wallets?.active.id ?? "";
-  const hydrated = useHydrated();
   const seenIdsRef = useRef<Set<string> | null>(null);
   const [announcement, setAnnouncement] = useState("");
 
@@ -47,7 +49,7 @@ const NotificationBell = () => {
         "/api/notifications",
         "Unable to load the notifications. Refresh the page and try again.",
       ),
-    staleTime: POLL_INTERVAL,
+    staleTime: QUERY_STALE_TIME,
     refetchInterval: POLL_INTERVAL,
     refetchOnWindowFocus: true,
   });
@@ -75,7 +77,6 @@ const NotificationBell = () => {
   const unreadCount = notifications.filter(
     (notification) => !notification.readAt,
   ).length;
-  const shownUnreadCount = hydrated ? unreadCount : 0;
   const hasUnreadWarning = notifications.some(
     (notification) =>
       !notification.readAt && notification.type === UNUSUAL_SPENDING_TYPE,
@@ -150,18 +151,16 @@ const NotificationBell = () => {
           >
             <Bell />
             <span className="sr-only">
-              {hydrated && shownUnreadCount > 0
-                ? `${shownUnreadCount} unread`
-                : ""}
+              {unreadCount > 0 ? `${unreadCount} unread` : ""}
             </span>
-            {shownUnreadCount > 0 && (
+            {unreadCount > 0 && (
               <span
                 className={cn(
                   "absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-semibold text-white",
                   hasUnreadWarning ? "bg-amber-500" : "bg-destructive",
                 )}
               >
-                {shownUnreadCount > 9 ? "9+" : shownUnreadCount}
+                {unreadCount > 9 ? "9+" : unreadCount}
               </span>
             )}
           </TooltipTrigger>

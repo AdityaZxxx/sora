@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 
 const layout = ({ children }: { children: ReactNode }) => {
   return (
-    <div className="relative flex min-h-dvh w-full flex-col items-center justify-center px-4 py-12">
+    <div className="relative flex min-h-dvh w-full flex-col items-center justify-center py-12 px-safe">
       <main className="w-full">{children}</main>
     </div>
   );

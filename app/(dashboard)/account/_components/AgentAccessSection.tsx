@@ -7,6 +7,7 @@ import { Loader2, TrashIcon } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { PendingContent } from "@/components/PendingContent";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -16,6 +17,12 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
+import {
+  Field,
+  FieldLabel,
+  FieldLegend,
+  FieldSet,
+} from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -48,7 +55,7 @@ export default function AgentAccessSection() {
   const queryClient = useQueryClient();
   const walletsQuery = useWallets();
   const rolesQuery = useQuery<Record<string, string>>({
-    queryKey: ["walletRoles"],
+    queryKey: queryKeys.walletRoles,
     queryFn: () =>
       fetchReadJson<Record<string, string>>(
         "/api/account/wallet-roles",
@@ -138,8 +145,11 @@ export default function AgentAccessSection() {
               key={wallet.id}
               className="flex items-center justify-between gap-3 rounded-lg border p-3"
             >
-              <span className="text-sm font-medium">{walletLabel(wallet)}</span>
+              <span className="min-w-0 text-sm font-medium wrap-anywhere">
+                {walletLabel(wallet)}
+              </span>
               <Switch
+                className="shrink-0"
                 checked={wallet.agentAccessEnabled ?? false}
                 disabled={!canManage(roleByWallet.get(wallet.id) ?? "viewer")}
                 onCheckedChange={(enabled) =>
@@ -161,61 +171,83 @@ export default function AgentAccessSection() {
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="max-w-sm">
+          <Field className="max-w-sm">
+            <FieldLabel htmlFor="api-token-name">Token name</FieldLabel>
             <Input
+              id="api-token-name"
               value={name}
               onChange={(event) => setName(event.target.value)}
-              placeholder="Token name"
-              aria-label="Token name"
+              placeholder="e.g. Budget sync"
             />
-          </div>
-          <Select
-            value={scope}
-            onValueChange={(value) => {
-              if (value) setScope(value);
-            }}
-            items={{ "read-only": "Read only", "read-write": "Read and write" }}
-          >
-            <SelectTrigger className="max-w-sm" aria-label="Token scope">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="read-only">Read only</SelectItem>
-              <SelectItem value="read-write">Read and write</SelectItem>
-            </SelectContent>
-          </Select>
-          <div className="space-y-2">
-            {wallets.map((wallet) => (
-              <label
-                key={wallet.id}
-                className="flex items-center gap-2 text-sm"
-              >
-                <Checkbox
-                  checked={walletIds.includes(wallet.id)}
-                  onCheckedChange={(checked) =>
-                    setWalletIds((current) =>
-                      checked
-                        ? [...current, wallet.id]
-                        : current.filter((id) => id !== wallet.id),
-                    )
-                  }
-                  aria-label={walletLabel(wallet)}
-                />
-                {walletLabel(wallet)}
-              </label>
-            ))}
-          </div>
+          </Field>
+          <Field className="max-w-sm">
+            <FieldLabel htmlFor="api-token-scope">Token scope</FieldLabel>
+            <Select
+              value={scope}
+              onValueChange={(value) => {
+                if (value) setScope(value);
+              }}
+              items={{
+                "read-only": "Read only",
+                "read-write": "Read and write",
+              }}
+            >
+              <SelectTrigger id="api-token-scope" className="w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="read-only">Read only</SelectItem>
+                <SelectItem value="read-write">Read and write</SelectItem>
+              </SelectContent>
+            </Select>
+          </Field>
+          <FieldSet className="gap-2">
+            <FieldLegend variant="label" className="mb-0">
+              Wallets
+            </FieldLegend>
+            <div className="space-y-2">
+              {wallets.map((wallet) => (
+                <label
+                  key={wallet.id}
+                  className="flex items-start gap-2 text-sm"
+                >
+                  <Checkbox
+                    className="mt-0.5 shrink-0"
+                    checked={walletIds.includes(wallet.id)}
+                    onCheckedChange={(checked) =>
+                      setWalletIds((current) =>
+                        checked
+                          ? [...current, wallet.id]
+                          : current.filter((id) => id !== wallet.id),
+                      )
+                    }
+                    aria-label={walletLabel(wallet)}
+                  />
+                  <span className="min-w-0 wrap-anywhere">
+                    {walletLabel(wallet)}
+                  </span>
+                </label>
+              ))}
+            </div>
+          </FieldSet>
           <Button
             disabled={
               !name.trim() || walletIds.length === 0 || createMutation.isPending
             }
             onClick={() => createMutation.mutate()}
-            className="gap-2"
+            aria-busy={createMutation.isPending}
+            className="w-full max-w-sm"
           >
-            {createMutation.isPending ? (
-              <Loader2 className="animate-spin motion-reduce:animate-none" />
-            ) : null}
-            Create token
+            <PendingContent
+              pending={createMutation.isPending}
+              idle="Create token"
+              busy={
+                <Loader2
+                  className="animate-spin motion-reduce:animate-none"
+                  aria-hidden="true"
+                />
+              }
+            />
           </Button>
           {createdToken && (
             <p className="rounded-lg border bg-muted p-3 text-sm break-all">
@@ -237,12 +269,15 @@ export default function AgentAccessSection() {
             const revoked = token.revokedAt !== null;
             return (
               <div key={token.id} className="rounded-lg border p-3">
-                <div className="flex items-center justify-between gap-3">
-                  <span className="text-sm font-medium">{token.name}</span>
+                <div className="flex items-start justify-between gap-3">
+                  <span className="min-w-0 text-sm font-medium wrap-anywhere">
+                    {token.name}
+                  </span>
                   {!revoked && (
                     <Button
                       variant="ghost"
                       size="icon-sm"
+                      className="shrink-0"
                       aria-label={`Revoke ${token.name}`}
                       onClick={() => revokeMutation.mutate(token.id)}
                     >
@@ -250,7 +285,7 @@ export default function AgentAccessSection() {
                     </Button>
                   )}
                 </div>
-                <p className="text-xs text-muted-foreground">
+                <p className="text-xs wrap-anywhere text-muted-foreground">
                   {revoked
                     ? "Revoked"
                     : token.wallets

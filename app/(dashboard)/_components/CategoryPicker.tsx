@@ -149,7 +149,7 @@ const CategoryPicker = ({
                   trigger={
                     <button
                       type="button"
-                      className="flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-start text-sm whitespace-nowrap text-muted-foreground outline-hidden select-none hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground"
+                      className="flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-start text-sm whitespace-nowrap text-muted-foreground outline-hidden select-none hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground active:bg-accent active:text-accent-foreground"
                     >
                       <PlusSquare className="size-4 shrink-0 text-muted-foreground" />
                       <span>

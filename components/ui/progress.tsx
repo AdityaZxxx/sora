@@ -10,6 +10,9 @@ function Progress({
   indicatorClassName,
   ...props
 }: ProgressPrimitive.Root.Props & { indicatorClassName?: string }) {
+  const percentage =
+    typeof value === "number" ? Math.min(100, Math.max(0, value)) : 0;
+
   return (
     <ProgressPrimitive.Root
       value={value}
@@ -19,7 +22,14 @@ function Progress({
     >
       {children}
       <ProgressTrack>
-        <ProgressIndicator className={indicatorClassName} />
+        <div
+          data-slot="progress-indicator"
+          className={cn(
+            "h-full w-full origin-left bg-primary transition-transform duration-200 ease-out",
+            indicatorClassName,
+          )}
+          style={{ transform: `scaleX(${percentage / 100})` }}
+        />
       </ProgressTrack>
     </ProgressPrimitive.Root>
   );
@@ -33,19 +43,6 @@ function ProgressTrack({ className, ...props }: ProgressPrimitive.Track.Props) {
         className,
       )}
       data-slot="progress-track"
-      {...props}
-    />
-  );
-}
-
-function ProgressIndicator({
-  className,
-  ...props
-}: ProgressPrimitive.Indicator.Props) {
-  return (
-    <ProgressPrimitive.Indicator
-      data-slot="progress-indicator"
-      className={cn("h-full bg-primary transition-all", className)}
       {...props}
     />
   );
@@ -74,10 +71,4 @@ function ProgressValue({ className, ...props }: ProgressPrimitive.Value.Props) {
   );
 }
 
-export {
-  Progress,
-  ProgressTrack,
-  ProgressIndicator,
-  ProgressLabel,
-  ProgressValue,
-};
+export { Progress, ProgressTrack, ProgressLabel, ProgressValue };

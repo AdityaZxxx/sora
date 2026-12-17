@@ -4,6 +4,7 @@ import { Loader2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { PendingContent } from "@/components/PendingContent";
 import { Button } from "@/components/ui/button";
 import { authClient } from "@/lib/auth-client";
 
@@ -67,15 +68,24 @@ export default function GoogleSignInButton({
       aria-busy={isLoading}
       onClick={handleGoogleSignIn}
     >
-      {isLoading ? (
-        <Loader2
-          className="size-4 animate-spin motion-reduce:animate-none"
-          aria-hidden="true"
-        />
-      ) : (
-        <GoogleIcon />
-      )}
-      {isLoading ? "Redirecting to Google…" : "Continue with Google"}
+      <PendingContent
+        pending={isLoading}
+        idle={
+          <>
+            <GoogleIcon />
+            Continue with Google
+          </>
+        }
+        busy={
+          <>
+            <Loader2
+              className="size-4 animate-spin motion-reduce:animate-none"
+              aria-hidden="true"
+            />
+            Redirecting to Google…
+          </>
+        }
+      />
     </Button>
   );
 }

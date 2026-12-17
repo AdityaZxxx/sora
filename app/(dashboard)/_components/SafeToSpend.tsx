@@ -79,18 +79,18 @@ const SafeToSpend = ({ currency }: Props) => {
       ) : (
         <CardContent>
           <div className="flex flex-wrap items-center justify-between gap-4">
-            <div className="flex items-center gap-4">
-              <div className="rounded-full bg-income-soft p-3">
+            <div className="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
+              <div className="w-fit shrink-0 rounded-full bg-income-soft p-3">
                 <Wallet
                   aria-hidden="true"
                   className="h-6 w-6 text-income-foreground"
                 />
               </div>
-              <div>
+              <div className="min-w-0">
                 <AnimatedNumber
                   value={moneyNumber(safeToSpend)}
                   {...currencyFlow}
-                  className="text-3xl font-semibold tracking-tight tabular-nums"
+                  className="text-xl font-semibold tracking-tight tabular-nums sm:text-3xl"
                 />
               </div>
             </div>

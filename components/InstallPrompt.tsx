@@ -69,7 +69,7 @@ export default function InstallPrompt() {
     return (
       <aside
         aria-label="Install Sora"
-        className="fixed bottom-4 left-4 z-50 w-[min(22rem,calc(100vw-2rem))] rounded-xl border bg-card p-4 shadow-lg"
+        className="fixed bottom-[max(1rem,env(safe-area-inset-bottom,0px))] left-[max(1rem,env(safe-area-inset-left,0px))] z-50 w-[min(22rem,calc(100vw-2rem))] rounded-xl border bg-card p-4 shadow-lg"
       >
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
@@ -102,7 +102,7 @@ export default function InstallPrompt() {
     return (
       <aside
         aria-label="Install Sora"
-        className="fixed bottom-4 left-4 z-50 w-[min(22rem,calc(100vw-2rem))] rounded-xl border bg-card p-4 shadow-lg"
+        className="fixed bottom-[max(1rem,env(safe-area-inset-bottom,0px))] left-[max(1rem,env(safe-area-inset-left,0px))] z-50 w-[min(22rem,calc(100vw-2rem))] rounded-xl border bg-card p-4 shadow-lg"
       >
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">

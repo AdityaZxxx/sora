@@ -48,7 +48,7 @@ const CategoriesStats = ({ walletId, from, to, currency }: Props) => {
   const formatter = getFormatterForCurrency(currency ?? DEFAULT_CURRENCY);
 
   if (isPending) {
-    return <Skeleton className="h-88 w-full" />;
+    return <Skeleton className="h-64 w-full" />;
   }
 
   const categories = stats?.categories ?? [];
@@ -83,13 +83,13 @@ export default CategoriesStats;
 
 function CategoriesCard({ data, type, formatter, total }: CategoriesCardProps) {
   return (
-    <Card className="flex h-88 w-full flex-col">
+    <Card className="flex w-full flex-col">
       <CardHeader>
         <CardTitle className="text-lg">
           {type === "income" ? "Incomes by category" : "Expenses by category"}
         </CardTitle>
       </CardHeader>
-      <div className="flex-1 overflow-hidden">
+      <div className="flex-1">
         {data.length === 0 && (
           <EmptyState
             icon={type === "income" ? TrendingUp : TrendingDown}
@@ -97,7 +97,7 @@ function CategoriesCard({ data, type, formatter, total }: CategoriesCardProps) {
           />
         )}
         {data.length > 0 && (
-          <ScrollArea className="h-full px-4">
+          <ScrollArea className="px-4" viewportClassName="max-h-64">
             <div className="flex flex-col gap-6 p-1">
               {data.map((item) => {
                 const amount = item._sum.amount ?? "0";
@@ -110,17 +110,19 @@ function CategoriesCard({ data, type, formatter, total }: CategoriesCardProps) {
                     key={`${item.category}-${item.categoryIconKind}-${item.categoryIcon}-${item.categoryIconColor}`}
                     className="flex flex-col gap-1.5"
                   >
-                    <div className="flex items-center justify-between">
-                      <span className="flex items-center gap-2 text-sm text-muted-foreground">
+                    <div className="flex items-start justify-between gap-2">
+                      <span className="flex min-w-0 items-start gap-2 text-sm text-muted-foreground">
                         <CategoryIcon
                           icon={item.categoryIcon}
                           iconKind={item.categoryIconKind}
                           iconColor={item.categoryIconColor}
-                          className="size-4 text-base"
+                          className="mt-0.5 size-4 shrink-0 text-base"
                         />
-                        {item.category}
+                        <span className="min-w-0 wrap-anywhere">
+                          {item.category}
+                        </span>
                       </span>
-                      <span className="text-sm font-semibold text-foreground tabular-nums">
+                      <span className="ml-auto shrink-0 text-right text-sm font-semibold whitespace-nowrap text-foreground tabular-nums">
                         {formatter.format(moneyNumber(amount))}
                       </span>
                     </div>

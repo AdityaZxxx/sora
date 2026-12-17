@@ -8,6 +8,7 @@ import { useState } from "react";
 import { NumericFormat } from "react-number-format";
 import { toast } from "sonner";
 
+import { PendingContent } from "@/components/PendingContent";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -219,7 +220,16 @@ const RecordSettlementDialog = ({ trigger, members, currency }: Props) => {
               }
               className="w-auto"
             >
-              {!isPending ? "Record" : <Loader2 className="animate-spin" />}
+              <PendingContent
+                pending={isPending}
+                idle="Record"
+                busy={
+                  <Loader2
+                    className="animate-spin motion-reduce:animate-none"
+                    aria-hidden="true"
+                  />
+                }
+              />
             </Button>
           </DialogFooter>
         </form>

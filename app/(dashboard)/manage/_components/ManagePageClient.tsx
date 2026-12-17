@@ -81,7 +81,7 @@ const ManagePageClient = ({ wallet }: { wallet: Wallet }) => {
     creatorNames.set(member.userId, member.user.name);
   }
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-dvh bg-background">
       <header className="container pt-6">
         <div className="rounded-xl border bg-card px-6 py-8">
           <div className="space-y-1">
@@ -392,21 +392,39 @@ function CategoryCard({
 
   return (
     <>
-      <div className="relative flex items-center justify-between rounded-lg border p-4">
-        <div className="flex min-w-0 items-center gap-4">
+      <div className="relative flex items-center justify-between gap-2 rounded-lg border p-4">
+        <div className="flex min-w-0 items-center gap-3">
           <CategoryIcon
             icon={category.icon}
             iconKind={category.iconKind}
             iconColor={category.iconColor}
-            className="size-6 text-xl"
+            className="size-6 shrink-0 text-xl"
           />
           <div className="min-w-0">
-            <span className="block truncate font-medium">{category.name}</span>
-            <span className="block truncate text-xs text-muted-foreground">
-              {creatorName
-                ? `${walletName} · Added by ${creatorName}`
-                : walletName}
-            </span>
+            <Tooltip>
+              <TooltipTrigger
+                render={<span className="block truncate font-medium" />}
+              >
+                {category.name}
+              </TooltipTrigger>
+              <TooltipContent>{category.name}</TooltipContent>
+            </Tooltip>
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <span className="block truncate text-xs text-muted-foreground" />
+                }
+              >
+                {creatorName
+                  ? `${walletName} · Added by ${creatorName}`
+                  : walletName}
+              </TooltipTrigger>
+              <TooltipContent>
+                {creatorName
+                  ? `${walletName} · Added by ${creatorName}`
+                  : walletName}
+              </TooltipContent>
+            </Tooltip>
           </div>
         </div>
 
@@ -419,7 +437,7 @@ function CategoryCard({
                     render={
                       <Button
                         variant="ghost"
-                        className="h-8 w-8 p-0 text-muted-foreground hover:bg-muted"
+                        className="h-8 w-8 shrink-0 p-0 text-muted-foreground hover:bg-muted"
                         aria-label={`Open actions for ${category.name} category`}
                       />
                     }
@@ -453,7 +471,7 @@ function CategoryCard({
             <TooltipContent>Actions</TooltipContent>
           </Tooltip>
         ) : (
-          <span className="text-xs text-muted-foreground">
+          <span className="shrink-0 text-right text-xs text-muted-foreground">
             {permissionNote}
           </span>
         )}

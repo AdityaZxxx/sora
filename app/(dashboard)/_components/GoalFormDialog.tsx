@@ -28,6 +28,7 @@ import {
   Field,
   FieldDescription,
   FieldError,
+  FieldErrorSlot,
   FieldLabel,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -161,9 +162,13 @@ const GoalFormDialog = ({
         <FieldDescription className="text-xs sm:text-sm">
           What are you saving for?
         </FieldDescription>
-        {state.fieldErrors.name ? (
-          <FieldError id="goal-name-error">{state.fieldErrors.name}</FieldError>
-        ) : null}
+        <FieldErrorSlot>
+          {state.fieldErrors.name ? (
+            <FieldError id="goal-name-error">
+              {state.fieldErrors.name}
+            </FieldError>
+          ) : null}
+        </FieldErrorSlot>
       </Field>
 
       <Field data-invalid={Boolean(state.fieldErrors.target)}>
@@ -175,6 +180,7 @@ const GoalFormDialog = ({
           id={goal ? "edit-goal-target" : "goal-target"}
           name="target"
           placeholder="0.00"
+          inputMode="decimal"
           value={values.target}
           onValueChange={(next) =>
             setValues((current) => ({
@@ -194,11 +200,13 @@ const GoalFormDialog = ({
         <FieldDescription className="text-xs sm:text-sm">
           How much do you want to save?
         </FieldDescription>
-        {state.fieldErrors.target ? (
-          <FieldError id="goal-target-error">
-            {state.fieldErrors.target}
-          </FieldError>
-        ) : null}
+        <FieldErrorSlot>
+          {state.fieldErrors.target ? (
+            <FieldError id="goal-target-error">
+              {state.fieldErrors.target}
+            </FieldError>
+          ) : null}
+        </FieldErrorSlot>
       </Field>
 
       <Field data-invalid={Boolean(state.fieldErrors.deadline)}>
@@ -255,11 +263,13 @@ const GoalFormDialog = ({
         <FieldDescription className="text-xs sm:text-sm">
           When do you want to reach the goal?
         </FieldDescription>
-        {state.fieldErrors.deadline ? (
-          <FieldError id="goal-deadline-error">
-            {state.fieldErrors.deadline}
-          </FieldError>
-        ) : null}
+        <FieldErrorSlot>
+          {state.fieldErrors.deadline ? (
+            <FieldError id="goal-deadline-error">
+              {state.fieldErrors.deadline}
+            </FieldError>
+          ) : null}
+        </FieldErrorSlot>
       </Field>
     </>
   );

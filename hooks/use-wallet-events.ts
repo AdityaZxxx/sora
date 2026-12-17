@@ -5,8 +5,8 @@ import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { toast } from "sonner";
 
+import { useSession } from "@/components/providers/SessionProvider";
 import { useWallets } from "@/hooks/use-wallets";
-import { useSession } from "@/lib/auth-client";
 import {
   WALLET_EVENTS_ENDPOINT,
   walletChangeEffects,

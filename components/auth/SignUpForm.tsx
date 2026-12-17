@@ -143,11 +143,11 @@ export default function SignUpForm({ next }: { next?: string }) {
               : []
           }
         />
-        {state.error && (
-          <p role="alert" className="text-sm text-destructive">
+        {state.error ? (
+          <div role="alert" className="text-sm text-destructive">
             {state.error}
-          </p>
-        )}
+          </div>
+        ) : null}
         <AuthSubmitButton pendingLabel="Creating account…">
           Sign up
         </AuthSubmitButton>

@@ -118,11 +118,11 @@ export default function SignInForm({ next }: { next?: string }) {
               : []
           }
         />
-        {state.error && (
-          <p role="alert" className="text-sm text-destructive">
+        {state.error ? (
+          <div role="alert" className="text-sm text-destructive">
             {state.error}
-          </p>
-        )}
+          </div>
+        ) : null}
         <AuthSubmitButton pendingLabel="Signing in…">Sign in</AuthSubmitButton>
       </form>
     </AuthCard>

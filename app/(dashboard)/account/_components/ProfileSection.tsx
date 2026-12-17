@@ -6,6 +6,8 @@ import { toast } from "sonner";
 
 import { FormActionErrors } from "@/components/FormActionErrors";
 import { FormSubmitButton } from "@/components/FormSubmitButton";
+import MiddleEllipsis from "@/components/MiddleEllipsis";
+import { useSession } from "@/components/providers/SessionProvider";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
@@ -15,6 +17,14 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import {
+  Drawer,
+  DrawerContent,
+  DrawerDescription,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerTitle,
+} from "@/components/ui/drawer";
 import { Input } from "@/components/ui/input";
 import {
   Tooltip,
@@ -22,27 +32,24 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { useSignOut } from "@/components/use-sign-out";
-import { useSession } from "@/lib/auth-client";
+import { useMediaQuery } from "@/hooks/use-media-query";
 import { AVATAR_CONTENT_TYPES, AVATAR_MAX_BYTES } from "@/lib/avatar-rules";
 import {
   initialFormActionState,
   type FormActionState,
 } from "@/lib/form-action";
+import { initials } from "@/lib/initials";
 
 import { removeAvatarForm, updateDisplayNameForm } from "../_actions/profile";
 import AvatarCropDialog from "./AvatarCropDialog";
 
-function initials(name: string) {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return "?";
-  return `${parts[0][0]}${parts[1]?.[0] ?? ""}`.toUpperCase();
-}
-
 export default function ProfileSection() {
   const { data: session, refetch } = useSession();
   const signOut = useSignOut();
+  const isDesktop = useMediaQuery("(min-width: 1024px)");
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [editingName, setEditingName] = useState(false);
+  const [nameSheetOpen, setNameSheetOpen] = useState(false);
   const [draftName, setDraftName] = useState("");
   const [cropSource, setCropSource] = useState<string | null>(null);
 
@@ -62,6 +69,7 @@ export default function ProfileSection() {
     toast.success(result.message);
     void refetch();
     setEditingName(false);
+    setNameSheetOpen(false);
     return result;
   };
 
@@ -108,6 +116,15 @@ export default function ProfileSection() {
     setCropSource(null);
   }
 
+  function openNameEditor() {
+    setDraftName(name);
+    if (isDesktop) {
+      setEditingName(true);
+    } else {
+      setNameSheetOpen(true);
+    }
+  }
+
   return (
     <div className="grid gap-6 md:grid-cols-2">
       <Card>
@@ -116,7 +133,7 @@ export default function ProfileSection() {
           <CardDescription>How Sora knows you</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4 text-sm">
-          <div className="flex items-center gap-4">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
             <Avatar className="size-18">
               <AvatarImage src={image} alt={`${name}'s avatar`} />
               <AvatarFallback className="text-base">
@@ -125,11 +142,11 @@ export default function ProfileSection() {
             </Avatar>
             <div className="min-w-0 flex-1 space-y-1.5">
               {editingName ? (
-                <form action={nameAction} className="space-y-1.5">
+                <form action={nameAction} className="min-w-0 space-y-1.5">
                   <label htmlFor="profile-name" className="sr-only">
                     Name
                   </label>
-                  <div className="flex items-center gap-2">
+                  <div className="flex h-9 min-w-0 items-center gap-2">
                     <Input
                       id="profile-name"
                       name="name"
@@ -138,9 +155,6 @@ export default function ProfileSection() {
                       maxLength={50}
                       className="min-w-0 flex-1"
                     />
-                    <FormSubmitButton size="sm" className="shrink-0">
-                      Save
-                    </FormSubmitButton>
                     <Button
                       type="button"
                       variant="ghost"
@@ -150,6 +164,9 @@ export default function ProfileSection() {
                     >
                       Cancel
                     </Button>
+                    <FormSubmitButton size="sm" className="shrink-0">
+                      Save
+                    </FormSubmitButton>
                   </div>
                   {nameState.status === "error" &&
                   nameState.fieldErrors.name ? (
@@ -159,19 +176,19 @@ export default function ProfileSection() {
                   ) : null}
                 </form>
               ) : (
-                <div className="flex min-h-9 items-center gap-1">
-                  <p className="truncate font-medium">{name || "Your name"}</p>
+                <div className="flex h-9 min-w-0 items-center gap-1">
+                  <p className="min-w-0 flex-1 truncate font-medium">
+                    {name || "Your name"}
+                  </p>
                   <Tooltip>
                     <TooltipTrigger
                       render={
                         <Button
                           variant="ghost"
                           size="icon-sm"
+                          className="shrink-0"
                           aria-label="Edit name"
-                          onClick={() => {
-                            setDraftName(name);
-                            setEditingName(true);
-                          }}
+                          onClick={openNameEditor}
                         >
                           <Pencil
                             className="size-4"
@@ -196,9 +213,9 @@ export default function ProfileSection() {
                 <output
                   id="profile-email"
                   aria-describedby="profile-email-hint"
-                  className="flex h-9 w-full min-w-0 items-center rounded-md border border-input bg-muted/30 px-2.5 text-sm text-muted-foreground shadow-xs dark:bg-input/30"
+                  className="flex h-9 w-full min-w-0 items-center overflow-hidden rounded-md border border-input bg-muted/30 px-2.5 text-sm text-muted-foreground shadow-xs dark:bg-input/30"
                 >
-                  {session?.user.email ?? ""}
+                  <MiddleEllipsis text={session?.user.email ?? ""} />
                 </output>
                 <p
                   id="profile-email-hint"
@@ -268,6 +285,48 @@ export default function ProfileSection() {
       {cropSource ? (
         <AvatarCropDialog source={cropSource} onClose={closeCrop} />
       ) : null}
+      <Drawer open={nameSheetOpen} onOpenChange={setNameSheetOpen}>
+        <DrawerContent>
+          <DrawerHeader>
+            <DrawerTitle>Edit name</DrawerTitle>
+            <DrawerDescription>
+              Update the name shown on your profile.
+            </DrawerDescription>
+          </DrawerHeader>
+          <form action={nameAction} className="flex min-h-0 flex-1 flex-col">
+            <div className="space-y-1.5 px-4 pb-4">
+              <label
+                htmlFor="profile-name-sheet"
+                className="text-sm font-medium"
+              >
+                Name
+              </label>
+              <Input
+                id="profile-name-sheet"
+                name="name"
+                value={draftName}
+                onChange={(event) => setDraftName(event.target.value)}
+                maxLength={50}
+              />
+              {nameState.status === "error" && nameState.fieldErrors.name ? (
+                <p role="alert" className="text-sm text-destructive">
+                  {nameState.fieldErrors.name}
+                </p>
+              ) : null}
+            </div>
+            <DrawerFooter className="flex-row justify-end gap-2 pt-0">
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={() => setNameSheetOpen(false)}
+              >
+                Cancel
+              </Button>
+              <FormSubmitButton className="min-w-20">Save</FormSubmitButton>
+            </DrawerFooter>
+          </form>
+        </DrawerContent>
+      </Drawer>
     </div>
   );
 }
